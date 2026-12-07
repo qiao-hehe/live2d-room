@@ -22,6 +22,10 @@
     customBgLayer: document.getElementById('custom-bg-layer'),
     loadingOverlay: document.getElementById('loading-overlay'),
     loadingText: document.getElementById('loading-text'),
+    emptyStage: document.getElementById('empty-stage'),
+    emptyFolderBtn: document.getElementById('empty-folder-btn'),
+    emptyZipBtn: document.getElementById('empty-zip-btn'),
+    emptyImageBtn: document.getElementById('empty-image-btn'),
     speechBubble: document.getElementById('speech-bubble'),
     dropOverlay: document.getElementById('drop-overlay'),
     toast: document.getElementById('toast'),
@@ -328,6 +332,7 @@
     if (!entry) return;
     const token = ++state.loadToken;
     const kind = entry.kind || 'live2d';
+    if (dom.emptyStage) dom.emptyStage.hidden = true;
     setLoading(true, `正在唤醒 ${entry.name}...`);
 
     try {
@@ -638,6 +643,11 @@
   function renderModelList() {
     dom.modelCount.textContent = String(state.models.length);
     dom.modelList.innerHTML = '';
+
+    if (!state.models.length) {
+      dom.modelList.innerHTML = '<div class="empty-note">展柜已清空，等待你的专属角色~ 可直接拖入本地 Spine / Live2D 文件夹、ZIP 或高清立绘</div>';
+      return;
+    }
 
     state.models.forEach((entry) => {
       const btn = document.createElement('button');
@@ -1222,6 +1232,9 @@
     dom.importFolderBtn.addEventListener('click', () => dom.folderInput.click());
     dom.importZipBtn.addEventListener('click', () => dom.zipInput.click());
     dom.importImageBtn.addEventListener('click', () => dom.imageInput.click());
+    dom.emptyFolderBtn?.addEventListener('click', () => dom.folderInput.click());
+    dom.emptyZipBtn?.addEventListener('click', () => dom.zipInput.click());
+    dom.emptyImageBtn?.addEventListener('click', () => dom.imageInput.click());
 
     dom.folderInput.addEventListener('change', (e) => {
       if (e.target.files && e.target.files.length) {
@@ -1313,7 +1326,8 @@
         await loadModelEntry(state.models[0]);
       } else {
         setLoading(false);
-        showToast('展柜为空，拖入 Live2D / Spine 文件夹、ZIP 或高清立绘开始体验吧！');
+        dom.activeModelBadge.textContent = '空展柜 · 待命';
+        if (dom.emptyStage) dom.emptyStage.hidden = false;
       }
     } catch (err) {
       console.error('读取 models.json 失败:', err);

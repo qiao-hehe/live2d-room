@@ -35,6 +35,21 @@
       <p id="loading-text">正在唤醒角色...</p>
     </div>
 
+    <!-- 空展厅待命引导卡（无角色时显示，拖入或导入角色后自动隐藏） -->
+    <div id="empty-stage" class="empty-stage" hidden>
+      <div class="empty-stage-card glass">
+        <div class="empty-stage-icon">✦</div>
+        <h2>你的私人角色大厅已就绪</h2>
+        <p>直接把本地 <strong>Spine 4.1 / 4.2</strong>、<strong>Live2D</strong> 文件夹 / ZIP 或 <strong>高清立绘</strong> 拖进这里即可离线播放</p>
+        <div class="empty-stage-actions">
+          <button id="empty-folder-btn" class="pill-btn accent-btn">📁 选择模型文件夹</button>
+          <button id="empty-zip-btn" class="pill-btn">📦 选择 ZIP</button>
+          <button id="empty-image-btn" class="pill-btn">🖼️ 选择立绘</button>
+        </div>
+        <p class="empty-stage-sub">也可以直接点击下方 Dock 的「BD2 立绘 / ArtHub」在线浏览</p>
+      </div>
+    </div>
+
     <!-- 全屏拖拽导入遮罩 -->
     <div id="drop-overlay" class="drop-overlay" aria-hidden="true">
       <div class="drop-card">
