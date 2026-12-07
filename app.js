@@ -22,6 +22,8 @@
     customBgLayer: document.getElementById('custom-bg-layer'),
     loadingOverlay: document.getElementById('loading-overlay'),
     loadingText: document.getElementById('loading-text'),
+    loadingProgressWrap: document.getElementById('loading-progress-wrap'),
+    loadingProgressBar: document.getElementById('loading-progress-bar'),
     emptyStage: document.getElementById('empty-stage'),
     emptyFolderBtn: document.getElementById('empty-folder-btn'),
     emptyZipBtn: document.getElementById('empty-zip-btn'),
@@ -33,6 +35,7 @@
     activeModelBadge: document.getElementById('active-model-badge'),
     modelCount: document.getElementById('model-count'),
     modelCategoryBar: document.getElementById('model-category-bar'),
+    modelSearchInput: document.getElementById('model-search-input'),
     modelList: document.getElementById('model-list'),
     modelCredit: document.getElementById('model-credit'),
 
@@ -46,6 +49,8 @@
     immersiveBtn: document.getElementById('immersive-btn'),
     exitImmersiveBtn: document.getElementById('exit-immersive-btn'),
 
+    prevModelBtn: document.getElementById('prev-model-btn'),
+    nextModelBtn: document.getElementById('next-model-btn'),
     randomActionBtn: document.getElementById('random-action-btn'),
     resetViewBtn: document.getElementById('reset-view-btn'),
     shotBgBtn: document.getElementById('shot-bg-btn'),
@@ -66,6 +71,7 @@
     // Live2D 控件
     expressionGrid: document.getElementById('expression-grid'),
     resetExpBtn: document.getElementById('reset-exp-btn'),
+    l2dMotionFilters: document.getElementById('l2d-motion-filters'),
     motionGroups: document.getElementById('motion-groups'),
     motionCount: document.getElementById('motion-count'),
 
@@ -78,6 +84,7 @@
     spineSpeedVal: document.getElementById('spine-speed-val'),
     spinePmaToggle: document.getElementById('spine-pma-toggle'),
     spineSkinGrid: document.getElementById('spine-skin-grid'),
+    spineAnimSearch: document.getElementById('spine-anim-search'),
     spineAnimFilters: document.getElementById('spine-anim-filters'),
     spineAnimGrid: document.getElementById('spine-anim-grid'),
     spineAnimCount: document.getElementById('spine-anim-count'),
@@ -138,7 +145,11 @@
     currentBgClass: 'bg-aurora',
     customBgUrl: null,
     modelCategoryFilter: 'all',
+    modelSearchQuery: '',
+    favorites: new Set(),
+    l2dMotionFilter: 'all',
     spineAnimFilter: 'all',
+    spineAnimQuery: '',
     pointers: new Map(),
     pinching: false,
     pinchStartDist: 0,
@@ -198,9 +209,50 @@
     }, duration);
   }
 
-  function setLoading(visible, text = '正在唤醒角色...') {
+  const FAV_STORAGE_KEY = 'live2d_room_favorites_v1';
+  const PREFS_STORAGE_KEY = 'live2d_room_prefs_v1';
+
+  function loadUserStorage() {
+    try {
+      const favRaw = localStorage.getItem(FAV_STORAGE_KEY);
+      if (favRaw) {
+        const arr = JSON.parse(favRaw);
+        if (Array.isArray(arr)) state.favorites = new Set(arr);
+      }
+      const prefRaw = localStorage.getItem(PREFS_STORAGE_KEY);
+      if (prefRaw) {
+        return JSON.parse(prefRaw) || {};
+      }
+    } catch (_) {}
+    return {};
+  }
+
+  function saveFavorites() {
+    try {
+      localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(Array.from(state.favorites)));
+    } catch (_) {}
+  }
+
+  function savePrefs(patch) {
+    try {
+      const cur = loadUserStorage();
+      const next = { ...cur, ...patch };
+      localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(next));
+    } catch (_) {}
+  }
+
+  function setLoading(visible, text = '正在唤醒角色...', progressPct = null) {
     dom.loadingText.textContent = text;
     dom.loadingOverlay.classList.toggle('hidden', !visible);
+    if (dom.loadingProgressWrap && dom.loadingProgressBar) {
+      if (visible && typeof progressPct === 'number') {
+        dom.loadingProgressWrap.hidden = false;
+        dom.loadingProgressBar.style.width = `${clamp(progressPct, 0, 100)}%`;
+      } else {
+        dom.loadingProgressWrap.hidden = true;
+        dom.loadingProgressBar.style.width = '0%';
+      }
+    }
   }
 
   function setAccentColor(hex) {
@@ -231,7 +283,13 @@
     dom.parallaxControls.hidden = mode !== 'parallax';
 
     if (mode !== 'spine' && state.spineEngine) {
-      state.spineEngine.stop();
+      state.spineEngine.stop(true); // 切离 Spine 模式时主动释放 GPU 纹理显存
+    }
+    if (mode !== 'live2d' && state.currentModel && state.pixiApp) {
+      state.pixiApp.stage.removeChild(state.currentModel);
+      state.currentModel.destroy({ children: true, texture: true, baseTexture: true });
+      state.currentModel = null;
+      state.hitAreaOverlay = null;
     }
   }
 
@@ -374,12 +432,16 @@
         switchStageMode('spine');
         const meta = entry.isLocal
           ? await state.spineEngine.loadFromFiles(entry, options.forceVersion || null)
-          : await state.spineEngine.loadFromUrl(entry, options.forceVersion || null);
+          : await state.spineEngine.loadFromUrl(entry, options.forceVersion || null, (pct, msg) => {
+              if (token === state.loadToken) setLoading(true, msg, pct);
+            });
         if (token !== state.loadToken) return;
 
         state.currentEntry = entry;
         state.spineMeta = meta;
         state.spineAnimFilter = 'all';
+        state.spineAnimQuery = '';
+        if (dom.spineAnimSearch) dom.spineAnimSearch.value = '';
         state.zoomFactor = 1;
         state.offsetX = 0;
         state.offsetY = 0;
@@ -443,6 +505,7 @@
 
       state.currentEntry = entry;
       state.currentModel = model;
+      state.l2dMotionFilter = 'all';
       state.pixiApp.stage.addChild(model);
 
       setAccentColor(entry.accent || '#c084fc');
@@ -523,15 +586,22 @@
         return;
       }
 
-      const filtered =
-        state.spineAnimFilter === 'all'
-          ? meta.animations
-          : meta.animations.filter((a) => classifyAnim(a.name) === state.spineAnimFilter);
+      const q = (state.spineAnimQuery || '').trim().toLowerCase();
+      const filtered = meta.animations.filter((a) => {
+        if (state.spineAnimFilter !== 'all' && classifyAnim(a.name) !== state.spineAnimFilter) return false;
+        if (q && !a.name.toLowerCase().includes(q)) return false;
+        return true;
+      });
 
       dom.spineAnimCount.textContent =
-        state.spineAnimFilter === 'all'
+        state.spineAnimFilter === 'all' && !q
           ? `${meta.animations.length} 个`
           : `${filtered.length} / ${meta.animations.length} 个`;
+
+      if (!filtered.length) {
+        dom.spineAnimGrid.innerHTML = '<div class="empty-note">当前筛选条件下没有匹配的动画</div>';
+        return;
+      }
 
       filtered.forEach((anim) => {
         const btn = document.createElement('button');
@@ -707,48 +777,155 @@
     dom.motionGroups.innerHTML = '';
     const defs = (model && model.internalModel.motionManager.definitions) || {};
     const groups = Object.entries(defs).filter(([, list]) => Array.isArray(list) && list.length > 0);
-    let total = 0;
 
-    if (!groups.length) {
-      dom.motionCount.textContent = '0 个';
-      dom.motionGroups.innerHTML = '<div class="empty-note">该模型未配置动作列表</div>';
-      return;
-    }
-
+    // 展平所有动作以便针对大动作量模型（如碧蓝航线 110+ 动作）做智能分组筛选
+    const allItems = [];
     groups.forEach(([groupName, list]) => {
-      total += list.length;
-      const wrap = document.createElement('div');
-      const label = document.createElement('div');
-      label.className = 'motion-group-label';
-      label.textContent = `${groupName || '默认分组'} (${list.length})`;
-      const grid = document.createElement('div');
-      grid.className = 'chip-grid';
-
       list.forEach((item, idx) => {
         const rawFile = item.File || item.file || `${groupName}_${idx + 1}`;
         const cleanName = rawFile.split('/').pop().replace(/\.motion3?\.json$/i, '').replace(/\.mtn$/i, '');
         const hasSound = Boolean(item.Sound || item.sound);
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'chip-btn';
-        btn.title = rawFile;
-        btn.textContent = hasSound ? `🔊 ${cleanName}` : cleanName;
-        btn.addEventListener('click', () => model.motion(groupName, idx, 3));
-        grid.appendChild(btn);
+        allItems.push({ groupName, idx, rawFile, cleanName, hasSound });
+      });
+    });
+
+    if (!allItems.length) {
+      dom.motionCount.textContent = '0 个';
+      if (dom.l2dMotionFilters) dom.l2dMotionFilters.hidden = true;
+      dom.motionGroups.innerHTML = '<div class="empty-note">该模型未配置动作列表</div>';
+      return;
+    }
+
+    const classifyL2dMotion = (name) => {
+      const low = name.toLowerCase();
+      if (/^idle/.test(low)) return 'idle';
+      if (/drag/.test(low)) return 'drag';
+      if (/touch/.test(low)) return 'touch';
+      if (/^(main|home|login|mail|mission|complete)/.test(low)) return 'main';
+      if (/wedding|effect|special|change/.test(low)) return 'special';
+      return 'other';
+    };
+
+    const drawMotionList = () => {
+      dom.motionGroups.innerHTML = '';
+      const visible =
+        state.l2dMotionFilter === 'all'
+          ? allItems
+          : allItems.filter((it) => classifyL2dMotion(it.cleanName) === state.l2dMotionFilter);
+
+      dom.motionCount.textContent =
+        state.l2dMotionFilter === 'all'
+          ? `${allItems.length} 个`
+          : `${visible.length} / ${allItems.length} 个`;
+
+      const byGroup = new Map();
+      visible.forEach((it) => {
+        if (!byGroup.has(it.groupName)) byGroup.set(it.groupName, []);
+        byGroup.get(it.groupName).push(it);
       });
 
-      wrap.appendChild(label);
-      wrap.appendChild(grid);
-      dom.motionGroups.appendChild(wrap);
-    });
-    dom.motionCount.textContent = `${total} 个`;
+      byGroup.forEach((items, groupName) => {
+        const wrap = document.createElement('div');
+        const label = document.createElement('div');
+        label.className = 'motion-group-label';
+        label.textContent = `${groupName || '默认分组'} (${items.length})`;
+        const grid = document.createElement('div');
+        grid.className = 'chip-grid';
+
+        items.forEach((it) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip-btn';
+          btn.title = it.rawFile;
+          btn.textContent = it.hasSound ? `🔊 ${it.cleanName}` : it.cleanName;
+          btn.addEventListener('click', () => {
+            model.motion(it.groupName, it.idx, 3);
+            dom.motionGroups.querySelectorAll('.chip-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          });
+          grid.appendChild(btn);
+        });
+
+        wrap.appendChild(label);
+        wrap.appendChild(grid);
+        dom.motionGroups.appendChild(wrap);
+      });
+    };
+
+    if (dom.l2dMotionFilters) {
+      dom.l2dMotionFilters.innerHTML = '';
+      if (allItems.length > 15) {
+        const counts = {};
+        allItems.forEach((it) => {
+          const k = classifyL2dMotion(it.cleanName);
+          counts[k] = (counts[k] || 0) + 1;
+        });
+        const labels = {
+          all: '全部',
+          idle: '待机 Idle',
+          touch: '点触 Touch',
+          drag: '拖拽 Drag',
+          main: '主页/语音',
+          special: '特效/誓约',
+          other: '其他',
+        };
+        const keys = ['all', 'idle', 'touch', 'drag', 'main', 'special', 'other'].filter(
+          (k) => k === 'all' || counts[k] > 0
+        );
+        if (keys.length > 2) {
+          dom.l2dMotionFilters.hidden = false;
+          keys.forEach((key) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'chip-btn' + (state.l2dMotionFilter === key ? ' active' : '');
+            b.textContent = `${labels[key]} (${key === 'all' ? allItems.length : counts[key]})`;
+            b.addEventListener('click', () => {
+              state.l2dMotionFilter = key;
+              dom.l2dMotionFilters.querySelectorAll('.chip-btn').forEach((x) => x.classList.toggle('active', x === b));
+              drawMotionList();
+            });
+            dom.l2dMotionFilters.appendChild(b);
+          });
+        } else {
+          dom.l2dMotionFilters.hidden = true;
+        }
+      } else {
+        dom.l2dMotionFilters.hidden = true;
+      }
+    }
+
+    drawMotionList();
   }
 
-  // ========== 渲染左侧角色列表（支持多游戏分类筛选） ==========
+  // ========== 渲染左侧角色列表（支持游戏分类 + 收藏夹 + 关键词搜索） ==========
+  function getFilteredModels() {
+    const q = (state.modelSearchQuery || '').trim().toLowerCase();
+    return state.models.filter((m) => {
+      if (state.modelCategoryFilter === '__fav__') {
+        if (!state.favorites.has(m.id)) return false;
+      } else if (state.modelCategoryFilter !== 'all') {
+        const cat = m.category || (m.isLocal ? '本地导入' : '默认');
+        if (cat !== state.modelCategoryFilter) return false;
+      }
+      if (q) {
+        const hay = `${m.name || ''} ${m.subtitle || ''} ${m.id || ''} ${m.category || ''} ${(m.tags || []).join(' ')}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function stepModel(delta) {
+    const list = getFilteredModels();
+    if (!list.length) return;
+    const idx = state.currentEntry ? list.findIndex((m) => m.id === state.currentEntry.id) : -1;
+    const nextIdx = idx < 0 ? 0 : (idx + delta + list.length) % list.length;
+    loadModelEntry(list[nextIdx]);
+  }
+
   function renderModelList() {
     dom.modelCount.textContent = String(state.models.length);
 
-    // 统计各游戏分类数量，多于 1 个分类时自动显示分组筛选条
+    // 构建精致分类导航胶囊（全部 / ⭐ 收藏 / 各游戏分类）
     if (dom.modelCategoryBar) {
       const catCounts = new Map();
       state.models.forEach((m) => {
@@ -756,13 +933,29 @@
         catCounts.set(cat, (catCounts.get(cat) || 0) + 1);
       });
 
-      if (catCounts.size > 1) {
+      const favCount = state.models.filter((m) => state.favorites.has(m.id)).length;
+      if (catCounts.size > 1 || favCount > 0) {
         dom.modelCategoryBar.hidden = false;
         dom.modelCategoryBar.innerHTML = '';
-        const items = [['all', `全部 (${state.models.length})`]];
-        catCounts.forEach((cnt, cat) => items.push([cat, `${cat} (${cnt})`]));
 
-        if (state.modelCategoryFilter !== 'all' && !catCounts.has(state.modelCategoryFilter)) {
+        const catIcon = (cat) => {
+          if (cat.includes('BD2')) return '🗡️ ';
+          if (cat.includes('碧蓝')) return '⚓ ';
+          if (cat.includes('本地')) return '📁 ';
+          return '';
+        };
+
+        const items = [
+          ['all', `全部 (${state.models.length})`],
+          ['__fav__', `⭐ 收藏 (${favCount})`],
+        ];
+        catCounts.forEach((cnt, cat) => items.push([cat, `${catIcon(cat)}${cat.replace(' 有缘之客', '')} (${cnt})`]));
+
+        if (
+          state.modelCategoryFilter !== 'all' &&
+          state.modelCategoryFilter !== '__fav__' &&
+          !catCounts.has(state.modelCategoryFilter)
+        ) {
           state.modelCategoryFilter = 'all';
         }
 
@@ -773,6 +966,7 @@
           b.textContent = label;
           b.addEventListener('click', () => {
             state.modelCategoryFilter = key;
+            savePrefs({ category: key });
             renderModelList();
           });
           dom.modelCategoryBar.appendChild(b);
@@ -790,36 +984,66 @@
       return;
     }
 
-    const visibleModels =
-      state.modelCategoryFilter === 'all'
-        ? state.models
-        : state.models.filter((m) => (m.category || (m.isLocal ? '本地导入' : '默认')) === state.modelCategoryFilter);
+    const visibleModels = getFilteredModels();
+    if (!visibleModels.length) {
+      dom.modelList.innerHTML =
+        state.modelCategoryFilter === '__fav__'
+          ? '<div class="empty-note">还没有收藏角色，点任意角色卡片右上角的 ☆ 即可加入最爱~</div>'
+          : '<div class="empty-note">没有找到匹配的角色，换个关键词试试~</div>';
+      return;
+    }
 
     visibleModels.forEach((entry) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'model-card' + (state.currentEntry && state.currentEntry.id === entry.id ? ' active' : '');
-      btn.style.setProperty('--card-accent', entry.accent || '#c084fc');
+      const card = document.createElement('div');
+      card.setAttribute('role', 'option');
+      card.tabIndex = 0;
+      card.className = 'model-card' + (state.currentEntry && state.currentEntry.id === entry.id ? ' active' : '');
+      card.style.setProperty('--card-accent', entry.accent || '#c084fc');
 
       const verCls =
         entry.kind === 'spine' ? 'spine' : entry.kind === 'parallax' ? 'parallax' : entry.isLocal ? 'local' : '';
-      const tagsHtml = (entry.tags || []).map((t) => `<span class="model-tag">${escapeHtml(t)}</span>`).join('');
+      const isFav = state.favorites.has(entry.id);
+      const tagsHtml = (entry.tags || []).slice(0, 2).map((t) => `<span class="model-tag">${escapeHtml(t)}</span>`).join('');
 
-      btn.innerHTML = `
+      card.innerHTML = `
         <div class="model-card-top">
           <span class="model-card-name">${escapeHtml(entry.name)}</span>
-          <span class="model-ver ${verCls}">${escapeHtml(entry.version || 'Live2D')}</span>
+          <span class="model-card-right">
+            <span class="model-ver ${verCls}">${escapeHtml(entry.version || 'Live2D')}</span>
+            <button type="button" class="fav-star-btn ${isFav ? 'is-fav' : ''}" title="${isFav ? '取消收藏' : '加入收藏'}" aria-label="收藏">${isFav ? '★' : '☆'}</button>
+          </span>
         </div>
         <div class="model-card-sub">${escapeHtml(entry.subtitle || '')}</div>
         ${tagsHtml ? `<div class="model-tags">${tagsHtml}</div>` : ''}
       `;
 
-      btn.addEventListener('click', () => {
+      const favBtn = card.querySelector('.fav-star-btn');
+      favBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (state.favorites.has(entry.id)) {
+          state.favorites.delete(entry.id);
+          showToast(`已取消收藏：${entry.name}`);
+        } else {
+          state.favorites.add(entry.id);
+          showToast(`已加入 ⭐ 收藏：${entry.name}`);
+        }
+        saveFavorites();
+        renderModelList();
+      });
+
+      const activate = () => {
         if (isMobileViewport()) closeAllMobileDrawers();
         if (state.currentEntry && state.currentEntry.id === entry.id) return;
         loadModelEntry(entry);
+      };
+      card.addEventListener('click', activate);
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activate();
+        }
       });
-      dom.modelList.appendChild(btn);
+      dom.modelList.appendChild(card);
     });
   }
 
@@ -1302,7 +1526,19 @@
       showToast('已进入沉浸模式，点右上角或按 H 恢复');
     });
     dom.exitImmersiveBtn.addEventListener('click', () => document.body.classList.remove('immersive'));
+    dom.prevModelBtn?.addEventListener('click', () => stepModel(-1));
+    dom.nextModelBtn?.addEventListener('click', () => stepModel(1));
     dom.randomActionBtn.addEventListener('click', triggerRandomAction);
+
+    // 展柜搜索与 Spine 动画搜索
+    dom.modelSearchInput?.addEventListener('input', () => {
+      state.modelSearchQuery = dom.modelSearchInput.value;
+      renderModelList();
+    });
+    dom.spineAnimSearch?.addEventListener('input', () => {
+      state.spineAnimQuery = dom.spineAnimSearch.value;
+      if (state.spineMeta) renderSpineControls(state.spineMeta);
+    });
     dom.resetViewBtn.addEventListener('click', () => {
       resetCurrentView();
       showToast('已复位缩放与位置');
@@ -1380,6 +1616,7 @@
         document.body.classList.remove('bg-aurora', 'bg-sakura', 'bg-cyber', 'bg-studio', 'bg-grid', 'bg-chroma', 'bg-checker');
         document.body.classList.add(bgClass);
         state.currentBgClass = bgClass;
+        savePrefs({ bg: bgClass });
         dom.customBgLayer.classList.remove('active');
         dom.bgPresets.querySelectorAll('.bg-swatch').forEach((b) => b.classList.toggle('active', b === btn));
       });
@@ -1389,6 +1626,7 @@
       btn.addEventListener('click', () => {
         const mode = btn.dataset.particle;
         if (state.hallDock) state.hallDock.particles.setMode(mode);
+        savePrefs({ particle: mode });
         dom.particlePresets.querySelectorAll('.chip-btn').forEach((b) => b.classList.toggle('active', b === btn));
       });
     });
@@ -1529,6 +1767,8 @@
       else if (key === 'r') { resetCurrentView(); showToast('已复位视角'); }
       else if (key === 'l') dom.leftPanel.classList.toggle('collapsed');
       else if (key === 'k') dom.rightPanel.classList.toggle('collapsed');
+      else if (e.key === 'ArrowLeft') stepModel(-1);
+      else if (e.key === 'ArrowRight') stepModel(1);
       else if (key === ' ') { e.preventDefault(); triggerRandomAction(); }
     });
   }
@@ -1537,7 +1777,21 @@
   async function bootstrap() {
     initEngines();
     state.hallDock = window.initHallDock(showToast);
+    const prefs = loadUserStorage();
     bindEvents();
+
+    // 恢复用户上次偏好的背景与粒子特效
+    if (prefs.bg) {
+      const bgBtn = dom.bgPresets.querySelector(`[data-bg="${prefs.bg}"]`);
+      if (bgBtn) bgBtn.click();
+    }
+    if (prefs.particle) {
+      const pBtn = dom.particlePresets.querySelector(`[data-particle="${prefs.particle}"]`);
+      if (pBtn) pBtn.click();
+    }
+    if (prefs.category) {
+      state.modelCategoryFilter = prefs.category;
+    }
 
     if (isMobileViewport()) {
       // 手机端默认同时收起左右抽屉，一进站即全屏欣赏角色

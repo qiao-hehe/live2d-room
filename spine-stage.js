@@ -100,20 +100,26 @@
     }
 
     /**
-     * 通过相对 URL 加载仓库中托管的 Spine 模型（自动拉取骨架、图集及所有贴图页后复用统一解析管线）
+     * 通过相对 URL 加载仓库中托管的 Spine 模型（带实时分步进度回调，消除大贴图等待焦虑）
      */
-    async loadFromUrl(entry, forceVersion = null) {
-      const skelResp = await fetch(entry.skelPath, { cache: 'no-cache' });
-      if (!skelResp.ok) throw new Error(`骨架文件加载失败: HTTP ${skelResp.status}`);
-      const skelBlob = await skelResp.blob();
-      const skelName = entry.skelPath.split('/').pop();
-      const skelFile = new File([skelBlob], skelName);
+    async loadFromUrl(entry, forceVersion = null, onProgress = null) {
+      const report = (pct, msg) => {
+        if (typeof onProgress === 'function') onProgress(pct, msg);
+      };
 
-      const atlasResp = await fetch(entry.atlasPath, { cache: 'no-cache' });
+      report(8, `正在读取 ${entry.name} 图集清单...`);
+      const atlasResp = await fetch(entry.atlasPath, { cache: 'default' });
       if (!atlasResp.ok) throw new Error(`图集文件加载失败: HTTP ${atlasResp.status}`);
       const atlasText = await atlasResp.text();
       const atlasName = entry.atlasPath.split('/').pop();
       const atlasFile = new File([atlasText], atlasName, { type: 'text/plain' });
+
+      report(20, `正在下载 ${entry.name} 骨架数据...`);
+      const skelResp = await fetch(entry.skelPath, { cache: 'default' });
+      if (!skelResp.ok) throw new Error(`骨架文件加载失败: HTTP ${skelResp.status}`);
+      const skelBlob = await skelResp.blob();
+      const skelName = entry.skelPath.split('/').pop();
+      const skelFile = new File([skelBlob], skelName);
 
       // 解析 atlas 文本中声明的所有贴图页文件名（如 xxx.png）
       const atlasDir = entry.atlasPath.split('/').slice(0, -1).join('/');
@@ -125,16 +131,24 @@
         }
       });
 
+      let loadedPages = 0;
+      const totalPages = Math.max(pageNames.length, 1);
+      report(28, `正在加载高清贴图 (0 / ${pageNames.length})...`);
+
       const texFiles = await Promise.all(
         pageNames.map(async (pageName) => {
           const texUrl = atlasDir ? `${atlasDir}/${pageName}` : pageName;
-          const resp = await fetch(texUrl, { cache: 'no-cache' });
+          const resp = await fetch(texUrl, { cache: 'default' });
           if (!resp.ok) throw new Error(`贴图加载失败: ${texUrl}`);
           const blob = await resp.blob();
+          loadedPages++;
+          const pct = 28 + Math.round((loadedPages / totalPages) * 64);
+          report(pct, `正在加载高清贴图 (${loadedPages} / ${pageNames.length})...`);
           return new File([blob], pageName.split('/').pop(), { type: blob.type || 'image/png' });
         })
       );
 
+      report(95, `正在初始化 WebGL 骨骼渲染...`);
       const hydratedEntry = {
         ...entry,
         skelFile,
@@ -417,11 +431,14 @@
       this.renderer.end();
     }
 
-    stop() {
+    stop(releaseGpu = false) {
       this.active = false;
       if (this.rafId) {
         cancelAnimationFrame(this.rafId);
         this.rafId = null;
+      }
+      if (releaseGpu) {
+        this._disposeResources();
       }
       if (this.gl) {
         this.gl.clearColor(0, 0, 0, 0);
