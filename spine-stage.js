@@ -163,7 +163,7 @@
       let lastErr = null;
       for (const ver of tryVersions) {
         try {
-          const meta = await this._loadWithRuntime(ver, skelFile, atlasFile, allFiles, entry.defaultSkin || null);
+          const meta = await this._loadWithRuntime(ver, skelFile, atlasFile, allFiles, entry);
           this.currentEntry = entry;
           this.currentFiles = allFiles;
           this.active = true;
@@ -178,15 +178,16 @@
       throw lastErr || new Error('无法解析该 Spine 骨架文件（目前支持 Spine 4.1 / 4.2）');
     }
 
-    async _loadWithRuntime(ver, skelFile, atlasFile, allFiles, preferredSkin = null) {
+    async _loadWithRuntime(ver, skelFile, atlasFile, allFiles, entry = {}) {
+      const preferredSkin = entry.defaultSkin || null;
       const S = ver === '4.2' ? window.Spine42 : window.Spine41;
       if (!S) throw new Error(`Spine ${ver} 运行库未加载`);
 
       this._disposeResources();
 
       const atlasText = await atlasFile.text();
-      // 检测图集是否声明 PMA 预乘透明
-      this.pma = /pma\s*:\s*true/i.test(atlasText);
+      // 优先使用条目显式配置的 PMA，否则按图集声明自动判断
+      this.pma = typeof entry.pma === 'boolean' ? entry.pma : /pma\s*:\s*true/i.test(atlasText);
 
       const managedCtx = new S.ManagedWebGLRenderingContext(this.gl);
       const renderer = new S.SceneRenderer(this.canvas, managedCtx);
@@ -378,15 +379,16 @@
       }
       this._updateSkeletonWorld(this.runtime, this.skeleton, dt);
 
-      // 计算居中相机视口
+      // 计算居中相机视口（结合条目自定义倍率，适配全屏动态立绘场景）
       const bw = Math.max(this.boundsSize.x, 120);
       const bh = Math.max(this.boundsSize.y, 120);
       const centerX = this.boundsOffset.x + bw / 2;
       const centerY = this.boundsOffset.y + bh / 2;
 
-      const scaleByH = (h * 0.84) / bh;
-      const scaleByW = (w * 0.72) / bw;
-      const finalScale = Math.min(scaleByH, scaleByW) * this.zoomFactor;
+      const entryScale = (this.currentEntry && this.currentEntry.scale) || 1.0;
+      const scaleByH = (h * 0.92) / bh;
+      const scaleByW = (w * 0.90) / bw;
+      const finalScale = Math.min(scaleByH, scaleByW) * entryScale * this.zoomFactor;
 
       const worldW = w / Math.max(finalScale, 0.01);
       const worldH = h / Math.max(finalScale, 0.01);
