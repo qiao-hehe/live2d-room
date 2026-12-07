@@ -379,16 +379,18 @@
       }
       this._updateSkeletonWorld(this.runtime, this.skeleton, dt);
 
-      // 计算居中相机视口（结合条目自定义倍率，适配全屏动态立绘场景）
+      // 计算居中相机视口（对含超大黑幕/特效外框的骨架自动限幅聚焦核心画幅）
       const bw = Math.max(this.boundsSize.x, 120);
       const bh = Math.max(this.boundsSize.y, 120);
       const centerX = this.boundsOffset.x + bw / 2;
       const centerY = this.boundsOffset.y + bh / 2;
 
+      const refW = Math.min(bw, 2200);
+      const refH = Math.min(bh, 1500);
       const entryScale = (this.currentEntry && this.currentEntry.scale) || 1.0;
       const isPortrait = h > w;
-      const scaleByH = (h * (isPortrait ? 0.88 : 0.92)) / bh;
-      const scaleByW = (w * (isPortrait ? 0.96 : 0.90)) / bw;
+      const scaleByH = (h * (isPortrait ? 0.88 : 0.92)) / refH;
+      const scaleByW = (w * (isPortrait ? 0.96 : 0.90)) / refW;
       const finalScale = Math.min(scaleByH, scaleByW) * entryScale * this.zoomFactor;
 
       const worldW = w / Math.max(finalScale, 0.01);
