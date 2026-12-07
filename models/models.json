@@ -1,0 +1,56 @@
+{
+  "models": [
+    {
+      "id": "mao",
+      "name": "Mao 魔法见习生",
+      "subtitle": "Live2D Cubism 4 官方示例",
+      "version": "Cubism 4",
+      "path": "models/Mao/Mao.model3.json",
+      "accent": "#c084fc",
+      "scale": 1.0,
+      "offsetY": 0.04,
+      "tags": ["魔法特效", "8种表情", "头部/身体互动"],
+      "greetings": [
+        "欢迎来到 Live2D Room！点点看我的魔法吧~",
+        "帽子可不能随便乱摸哦！",
+        "试试右侧面板里的 special 动作，有魔法粒子特效~",
+        "按 H 键可以一键隐藏界面，纯粹欣赏画面！"
+      ],
+      "credit": "Official Live2D Sample Model (Mao) © Live2D Inc."
+    },
+    {
+      "id": "haru",
+      "name": "Haru 春",
+      "subtitle": "Live2D Cubism 4 官方示例 · 含语音口型",
+      "version": "Cubism 4",
+      "path": "models/Haru/Haru.model3.json",
+      "accent": "#60a5fa",
+      "scale": 1.0,
+      "offsetY": 0.04,
+      "tags": ["带配音", "口型同步", "8种表情"],
+      "greetings": [
+        "你好呀~ 记得打开音量听听语音台词哦。",
+        "点击身体或右侧 TapBody 动作可以触发语音与口型同步~",
+        "滚轮可以自由放大欣赏细节，左键拖动调整站位！"
+      ],
+      "credit": "Official Live2D Sample Model (Haru) © Live2D Inc."
+    },
+    {
+      "id": "hiyori",
+      "name": "Hiyori 桃濑日和",
+      "subtitle": "Live2D Cubism 4 官方示例",
+      "version": "Cubism 4",
+      "path": "models/Hiyori/Hiyori.model3.json",
+      "accent": "#fb7185",
+      "scale": 1.0,
+      "offsetY": 0.04,
+      "tags": ["元气少女", "10段流畅动作", "物理发丝"],
+      "greetings": [
+        "呀吼！今天也是元气满满的一天！",
+        "你可以直接把电脑里的游戏 Live2D 文件夹或 ZIP 拖进页面预览哦~",
+        "顶部工具栏支持一键导出透明底 PNG 截图！"
+      ],
+      "credit": "Official Live2D Sample Model (Hiyori) © Live2D Inc."
+    }
+  ]
+}

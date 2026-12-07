@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Live2D Room · 沉浸式角色展厅</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23c084fc'/%3E%3Cstop offset='100%25' stop-color='%2360a5fa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230f111a'/%3E%3Cpath d='M32 10 L37.5 26.5 L54 32 L37.5 37.5 L32 54 L26.5 37.5 L10 32 L26.5 26.5 Z' fill='url(%23g)'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-aurora">
+  <!-- 自定义图片背景层 -->
+  <div id="custom-bg-layer" class="custom-bg-layer" aria-hidden="true"></div>
+  <!-- 柔和氛围光装饰层 -->
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <!-- Live2D 全屏舞台画布 -->
+  <main id="stage-container" class="stage-container" aria-label="Live2D 角色展示舞台">
+    <canvas id="live2d-canvas"></canvas>
+
+    <!-- 角色互动台词气泡 -->
+    <div id="speech-bubble" class="speech-bubble" role="status" aria-live="polite"></div>
+
+    <!-- 模型加载遮罩 -->
+    <div id="loading-overlay" class="loading-overlay">
+      <div class="spinner"></div>
+      <p id="loading-text">正在唤醒角色...</p>
+    </div>
+
+    <!-- 全屏拖拽导入遮罩 -->
+    <div id="drop-overlay" class="drop-overlay" aria-hidden="true">
+      <div class="drop-card">
+        <div class="drop-icon">✦</div>
+        <h2>松手即可加载本地 Live2D 模型</h2>
+        <p>支持拖入包含 <code>.model3.json</code> / <code>.model.json</code> 的整个文件夹或 <code>.zip</code> 压缩包</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- 顶部悬浮工具胶囊 -->
+  <header id="topbar" class="topbar glass">
+    <div class="topbar-left">
+      <button id="toggle-left-btn" class="icon-btn" title="展开/收起角色栏 (L)" aria-label="展开或收起角色栏">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+      </button>
+      <div class="brand">
+        <span class="brand-star">✦</span>
+        <span class="brand-name">Live2D Room</span>
+        <span id="active-model-badge" class="model-badge">加载中</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="random-action-btn" class="pill-btn" title="随机触发动作与表情 (Space)">
+        <span>🎲</span><span>随机互动</span>
+      </button>
+      <button id="reset-view-btn" class="pill-btn" title="重置缩放与位置 (R)">
+        <span>↺</span><span>复位视角</span>
+      </button>
+      <button id="shot-bg-btn" class="pill-btn" title="保存当前舞台画面截图">
+        <span>📸</span><span>舞台截图</span>
+      </button>
+      <button id="shot-png-btn" class="pill-btn accent-btn" title="导出透明底 PNG 抠图">
+        <span>✨</span><span>透明 PNG</span>
+      </button>
+      <button id="immersive-btn" class="icon-btn" title="沉浸模式：隐藏全部界面 (H)" aria-label="进入沉浸模式">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+      <button id="toggle-right-btn" class="icon-btn" title="展开/收起控制台 (K)" aria-label="展开或收起控制台">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="15" y1="4" x2="15" y2="20"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 沉浸模式退出浮动按钮 -->
+  <button id="exit-immersive-btn" class="exit-immersive-btn glass" title="退出沉浸模式 (H / Esc)">
+    显示控制栏 (H)
+  </button>
+
+  <!-- 左侧角色列表与本地导入面板 -->
+  <aside id="left-panel" class="side-panel left-panel glass">
+    <div class="panel-header">
+      <h2>角色展柜</h2>
+      <span id="model-count" class="count-pill">0</span>
+    </div>
+
+    <div class="import-box">
+      <div class="import-actions">
+        <button id="import-folder-btn" class="import-btn" title="选择电脑里的 Live2D 模型文件夹">
+          📁 导入文件夹
+        </button>
+        <button id="import-zip-btn" class="import-btn" title="选择包含 Live2D 模型的 ZIP 压缩包">
+          📦 导入 ZIP
+        </button>
+      </div>
+      <p class="import-hint">也可直接把模型文件夹 / ZIP 拖进页面，纯本地浏览器渲染，不上传服务器</p>
+      <input id="folder-input" type="file" webkitdirectory directory multiple hidden />
+      <input id="zip-input" type="file" accept=".zip" hidden />
+    </div>
+
+    <div id="model-list" class="model-list" role="listbox" aria-label="角色列表"></div>
+
+    <div class="panel-footer">
+      <p id="model-credit" class="credit-text">Live2D Cubism Web Renderer</p>
+      <p class="shortcut-tip">滚轮缩放 · 左键拖拽 · 点击角色互动 · H 键沉浸</p>
+    </div>
+  </aside>
+
+  <!-- 右侧动作 / 表情 / 舞台控制台 -->
+  <aside id="right-panel" class="side-panel right-panel glass">
+    <div class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="interact" role="tab" aria-selected="true">动作与表情</button>
+      <button class="tab-btn" data-tab="stage" role="tab" aria-selected="false">舞台与设置</button>
+    </div>
+
+    <!-- 动作与表情页签 -->
+    <div id="tab-interact" class="tab-content active">
+      <section class="control-section">
+        <div class="section-title-row">
+          <h3>表情 Expressions</h3>
+          <button id="reset-exp-btn" class="mini-link-btn">重置</button>
+        </div>
+        <div id="expression-grid" class="chip-grid"></div>
+      </section>
+
+      <section class="control-section">
+        <div class="section-title-row">
+          <h3>动作 Motions</h3>
+          <span id="motion-count" class="muted-label">0 个</span>
+        </div>
+        <div id="motion-groups" class="motion-groups"></div>
+      </section>
+    </div>
+
+    <!-- 舞台与设置页签 -->
+    <div id="tab-stage" class="tab-content">
+      <section class="control-section">
+        <h3>舞台背景</h3>
+        <div id="bg-presets" class="bg-grid">
+          <button class="bg-swatch active" data-bg="bg-aurora" title="极光深空"><span>极光</span></button>
+          <button class="bg-swatch" data-bg="bg-sakura" title="暮樱柔雾"><span>暮樱</span></button>
+          <button class="bg-swatch" data-bg="bg-cyber" title="赛博霓虹"><span>赛博</span></button>
+          <button class="bg-swatch" data-bg="bg-studio" title="暖调画室"><span>画室</span></button>
+          <button class="bg-swatch" data-bg="bg-grid" title="工程网格"><span>网格</span></button>
+          <button class="bg-swatch" data-bg="bg-chroma" title="绿幕抠像"><span>绿幕</span></button>
+          <button class="bg-swatch" data-bg="bg-checker" title="透明棋盘"><span>透明</span></button>
+        </div>
+        <div class="custom-bg-row">
+          <button id="upload-bg-btn" class="import-btn">🖼️ 上传自定义背景图</button>
+          <button id="clear-bg-btn" class="mini-link-btn" hidden>清除</button>
+          <input id="bg-file-input" type="file" accept="image/*" hidden />
+        </div>
+        <div id="bg-blur-wrap" class="slider-row" hidden>
+          <label for="bg-blur-slider">背景模糊 <span id="bg-blur-val">0px</span></label>
+          <input id="bg-blur-slider" type="range" min="0" max="24" step="1" value="0" />
+        </div>
+      </section>
+
+      <section class="control-section">
+        <h3>角色参数</h3>
+        <div class="slider-row">
+          <label for="scale-slider">缩放倍率 <span id="scale-val">100%</span></label>
+          <input id="scale-slider" type="range" min="25" max="300" step="1" value="100" />
+        </div>
+        <div class="slider-row">
+          <label for="volume-slider">语音音量 <span id="volume-val">80%</span></label>
+          <input id="volume-slider" type="range" min="0" max="100" step="1" value="80" />
+        </div>
+      </section>
+
+      <section class="control-section">
+        <h3>互动开关</h3>
+        <label class="toggle-row">
+          <span>眼神 / 头部跟随鼠标</span>
+          <input id="track-mouse-toggle" type="checkbox" checked />
+        </label>
+        <label class="toggle-row">
+          <span>点击角色触发动作</span>
+          <input id="tap-interact-toggle" type="checkbox" checked />
+        </label>
+        <label class="toggle-row">
+          <span>水平镜像翻转</span>
+          <input id="flip-x-toggle" type="checkbox" />
+        </label>
+        <label class="toggle-row">
+          <span>显示点击热区 (HitArea)</span>
+          <input id="hitarea-toggle" type="checkbox" />
+        </label>
+      </section>
+    </div>
+  </aside>
+
+  <!-- 底部轻量 Toast 提示 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- 本地打包的 Live2D 运行时核心库（同时支持 Cubism 2 与 Cubism 3/4） -->
+  <script src="vendor/live2d.min.js"></script>
+  <script src="vendor/live2dcubismcore.min.js"></script>
+  <script src="vendor/pixi.min.js"></script>
+  <script src="vendor/pixi-live2d-display.min.js"></script>
+  <script src="vendor/jszip.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
