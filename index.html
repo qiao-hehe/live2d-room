@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Live2D Room · 沉浸式角色展厅</title>
+  <title>Live2D Room · 双引擎二次元角色大厅</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23c084fc'/%3E%3Cstop offset='100%25' stop-color='%2360a5fa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230f111a'/%3E%3Cpath d='M32 10 L37.5 26.5 L54 32 L37.5 37.5 L32 54 L26.5 37.5 L10 32 L26.5 26.5 Z' fill='url(%23g)'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -14,9 +14,17 @@
   <!-- 柔和氛围光装饰层 -->
   <div class="ambient-glow" aria-hidden="true"></div>
 
-  <!-- Live2D 全屏舞台画布 -->
-  <main id="stage-container" class="stage-container" aria-label="Live2D 角色展示舞台">
-    <canvas id="live2d-canvas"></canvas>
+  <!-- 全屏舞台容器（三模式共用：Live2D / Spine 4.1&4.2 / 2.5D 视差立绘） -->
+  <main id="stage-container" class="stage-container" aria-label="角色展示舞台">
+    <canvas id="live2d-canvas" class="stage-layer active"></canvas>
+    <canvas id="spine-canvas" class="stage-layer"></canvas>
+
+    <!-- 2.5D 视差动态立绘层 -->
+    <div id="parallax-stage" class="stage-layer parallax-stage">
+      <div id="parallax-card" class="parallax-card breathing">
+        <img id="parallax-img" class="parallax-img" alt="2.5D 视差立绘" draggable="false" />
+      </div>
+    </div>
 
     <!-- 角色互动台词气泡 -->
     <div id="speech-bubble" class="speech-bubble" role="status" aria-live="polite"></div>
@@ -31,11 +39,18 @@
     <div id="drop-overlay" class="drop-overlay" aria-hidden="true">
       <div class="drop-card">
         <div class="drop-icon">✦</div>
-        <h2>松手即可加载本地 Live2D 模型</h2>
-        <p>支持拖入包含 <code>.model3.json</code> / <code>.model.json</code> 的整个文件夹或 <code>.zip</code> 压缩包</p>
+        <h2>松手即可加载本地角色或立绘</h2>
+        <p>
+          支持拖入 <strong>Live2D</strong>（<code>.model3.json</code> / <code>.model.json</code>）、
+          <strong>Spine 4.1 / 4.2</strong>（<code>.skel</code> + <code>.atlas</code>）、
+          <code>.zip</code> 压缩包，或单张高清 <strong>立绘图片</strong>（自动开启 2.5D 视差）
+        </p>
       </div>
     </div>
   </main>
+
+  <!-- 全舞台氛围粒子层（不拦截鼠标操作） -->
+  <canvas id="particle-canvas" class="particle-canvas" aria-hidden="true"></canvas>
 
   <!-- 顶部悬浮工具胶囊 -->
   <header id="topbar" class="topbar glass">
@@ -77,7 +92,7 @@
     显示控制栏 (H)
   </button>
 
-  <!-- 左侧角色列表与本地导入面板 -->
+  <!-- 左侧角色展柜与三合一本地导入面板 -->
   <aside id="left-panel" class="side-panel left-panel glass">
     <div class="panel-header">
       <h2>角色展柜</h2>
@@ -85,54 +100,116 @@
     </div>
 
     <div class="import-box">
-      <div class="import-actions">
-        <button id="import-folder-btn" class="import-btn" title="选择电脑里的 Live2D 模型文件夹">
-          📁 导入文件夹
+      <div class="import-actions three-col">
+        <button id="import-folder-btn" class="import-btn" title="导入 Live2D 或 Spine 模型文件夹">
+          📁 文件夹
         </button>
-        <button id="import-zip-btn" class="import-btn" title="选择包含 Live2D 模型的 ZIP 压缩包">
-          📦 导入 ZIP
+        <button id="import-zip-btn" class="import-btn" title="导入包含 Live2D 或 Spine 的 ZIP 包">
+          📦 ZIP
+        </button>
+        <button id="import-image-btn" class="import-btn" title="导入单张高清立绘开启 2.5D 视差模式">
+          🖼️ 立绘
         </button>
       </div>
-      <p class="import-hint">也可直接把模型文件夹 / ZIP 拖进页面，纯本地浏览器渲染，不上传服务器</p>
+      <p class="import-hint">支持 Live2D、Spine 4.1/4.2（BD2/NIKKE/BA等）及高清立绘直接拖入，全本地离线渲染</p>
       <input id="folder-input" type="file" webkitdirectory directory multiple hidden />
       <input id="zip-input" type="file" accept=".zip" hidden />
+      <input id="image-input" type="file" accept="image/*" multiple hidden />
     </div>
 
     <div id="model-list" class="model-list" role="listbox" aria-label="角色列表"></div>
 
     <div class="panel-footer">
-      <p id="model-credit" class="credit-text">Live2D Cubism Web Renderer</p>
-      <p class="shortcut-tip">滚轮缩放 · 左键拖拽 · 点击角色互动 · H 键沉浸</p>
+      <p id="model-credit" class="credit-text">Live2D + Spine 双引擎展厅</p>
+      <p class="shortcut-tip">滚轮缩放 · 左键拖拽 · Space 互动 · H 沉浸</p>
     </div>
   </aside>
 
-  <!-- 右侧动作 / 表情 / 舞台控制台 -->
+  <!-- 右侧智能控制台（随模式切换 Live2D / Spine / 2.5D 视差控件） -->
   <aside id="right-panel" class="side-panel right-panel glass">
     <div class="tab-bar" role="tablist">
-      <button class="tab-btn active" data-tab="interact" role="tab" aria-selected="true">动作与表情</button>
-      <button class="tab-btn" data-tab="stage" role="tab" aria-selected="false">舞台与设置</button>
+      <button class="tab-btn active" data-tab="interact" role="tab" aria-selected="true">角色控制</button>
+      <button class="tab-btn" data-tab="stage" role="tab" aria-selected="false">舞台与氛围</button>
     </div>
 
-    <!-- 动作与表情页签 -->
+    <!-- 角色控制页签 -->
     <div id="tab-interact" class="tab-content active">
-      <section class="control-section">
-        <div class="section-title-row">
-          <h3>表情 Expressions</h3>
-          <button id="reset-exp-btn" class="mini-link-btn">重置</button>
-        </div>
-        <div id="expression-grid" class="chip-grid"></div>
-      </section>
+      <!-- Live2D 专属控制区 -->
+      <div id="live2d-controls" class="mode-controls">
+        <section class="control-section">
+          <div class="section-title-row">
+            <h3>表情 Expressions</h3>
+            <button id="reset-exp-btn" class="mini-link-btn">重置</button>
+          </div>
+          <div id="expression-grid" class="chip-grid"></div>
+        </section>
 
-      <section class="control-section">
-        <div class="section-title-row">
-          <h3>动作 Motions</h3>
-          <span id="motion-count" class="muted-label">0 个</span>
-        </div>
-        <div id="motion-groups" class="motion-groups"></div>
-      </section>
+        <section class="control-section">
+          <div class="section-title-row">
+            <h3>动作 Motions</h3>
+            <span id="motion-count" class="muted-label">0 个</span>
+          </div>
+          <div id="motion-groups" class="motion-groups"></div>
+        </section>
+      </div>
+
+      <!-- Spine 4.1 / 4.2 专属控制区 -->
+      <div id="spine-controls" class="mode-controls" hidden>
+        <section class="control-section">
+          <div class="section-title-row">
+            <h3>Spine 播放控制</h3>
+            <span id="spine-ver-badge" class="muted-label">4.1</span>
+          </div>
+          <div class="inline-btn-row">
+            <button id="spine-play-btn" class="chip-btn active">⏸ 暂停</button>
+            <button id="spine-loop-btn" class="chip-btn active">🔁 循环</button>
+            <button id="spine-ver-switch-btn" class="chip-btn" title="在 Spine 4.1 与 4.2 之间切换重载">切 4.2</button>
+          </div>
+          <div class="slider-row">
+            <label for="spine-speed-slider">播放倍速 <span id="spine-speed-val">1.0×</span></label>
+            <input id="spine-speed-slider" type="range" min="0.2" max="2.0" step="0.05" value="1.0" />
+          </div>
+          <label class="toggle-row" style="margin-top:10px;">
+            <span>PMA 预乘通道（去黑边/白边）</span>
+            <input id="spine-pma-toggle" type="checkbox" checked />
+          </label>
+        </section>
+
+        <section class="control-section">
+          <h3>皮肤 Skins</h3>
+          <div id="spine-skin-grid" class="chip-grid"></div>
+        </section>
+
+        <section class="control-section">
+          <div class="section-title-row">
+            <h3>动画 Animations</h3>
+            <span id="spine-anim-count" class="muted-label">0 个</span>
+          </div>
+          <div id="spine-anim-grid" class="chip-grid"></div>
+        </section>
+      </div>
+
+      <!-- 2.5D 视差立绘专属控制区 -->
+      <div id="parallax-controls" class="mode-controls" hidden>
+        <section class="control-section">
+          <h3>2.5D 视差动态立绘</h3>
+          <div class="slider-row">
+            <label for="parallax-depth-slider">视差倾斜强度 <span id="parallax-depth-val">12°</span></label>
+            <input id="parallax-depth-slider" type="range" min="0" max="26" step="1" value="12" />
+          </div>
+          <label class="toggle-row" style="margin-top:10px;">
+            <span>柔和呼吸浮动</span>
+            <input id="parallax-breathe-toggle" type="checkbox" checked />
+          </label>
+          <label class="toggle-row">
+            <span>柔和氛围投影</span>
+            <input id="parallax-glow-toggle" type="checkbox" checked />
+          </label>
+        </section>
+      </div>
     </div>
 
-    <!-- 舞台与设置页签 -->
+    <!-- 舞台与氛围页签 -->
     <div id="tab-stage" class="tab-content">
       <section class="control-section">
         <h3>舞台背景</h3>
@@ -157,21 +234,31 @@
       </section>
 
       <section class="control-section">
+        <h3>氛围粒子特效</h3>
+        <div id="particle-presets" class="inline-btn-row four-col">
+          <button class="chip-btn active" data-particle="stars">✦ 星尘</button>
+          <button class="chip-btn" data-particle="sakura">🌸 暮樱</button>
+          <button class="chip-btn" data-particle="snow">❄ 细雪</button>
+          <button class="chip-btn" data-particle="none">关闭</button>
+        </div>
+      </section>
+
+      <section class="control-section">
         <h3>角色参数</h3>
         <div class="slider-row">
           <label for="scale-slider">缩放倍率 <span id="scale-val">100%</span></label>
           <input id="scale-slider" type="range" min="25" max="300" step="1" value="100" />
         </div>
         <div class="slider-row">
-          <label for="volume-slider">语音音量 <span id="volume-val">80%</span></label>
+          <label for="volume-slider">全局音量（语音 / BGM） <span id="volume-val">80%</span></label>
           <input id="volume-slider" type="range" min="0" max="100" step="1" value="80" />
         </div>
       </section>
 
       <section class="control-section">
-        <h3>互动开关</h3>
+        <h3>互动与大厅开关</h3>
         <label class="toggle-row">
-          <span>眼神 / 头部跟随鼠标</span>
+          <span>眼神 / 视差跟随鼠标</span>
           <input id="track-mouse-toggle" type="checkbox" checked />
         </label>
         <label class="toggle-row">
@@ -183,22 +270,82 @@
           <input id="flip-x-toggle" type="checkbox" />
         </label>
         <label class="toggle-row">
-          <span>显示点击热区 (HitArea)</span>
+          <span>显示点击热区 (Live2D HitArea)</span>
           <input id="hitarea-toggle" type="checkbox" />
+        </label>
+        <label class="toggle-row">
+          <span>显示底部大厅 Dock</span>
+          <input id="dock-toggle" type="checkbox" checked />
         </label>
       </section>
     </div>
   </aside>
 
+  <!-- 底部秘密大厅悬浮 Dock（时钟 + 迷你 BGM 音乐盒 + 自定义宝藏传送门） -->
+  <footer id="hall-dock" class="hall-dock glass" aria-label="大厅工具条">
+    <div class="dock-clock" title="当前本地时间">
+      <span id="dock-clock-time" class="clock-time">--:--</span>
+      <span id="dock-clock-date" class="clock-date">--/--</span>
+    </div>
+
+    <div class="dock-divider"></div>
+
+    <div class="dock-bgm" title="点击播放柔和星空八音盒，或导入本地 MP3/FLAC/WAV">
+      <button id="bgm-toggle-btn" class="dock-mini-btn" aria-label="播放或暂停背景音乐">▶</button>
+      <span id="bgm-title" class="bgm-title">星空八音盒</span>
+      <button id="bgm-next-btn" class="dock-mini-btn" title="下一曲" hidden>⏭</button>
+      <button id="bgm-add-btn" class="dock-mini-btn" title="导入本地音乐 (MP3/WAV/FLAC/OGG)">🎵+</button>
+      <input id="bgm-file-input" type="file" accept="audio/*" multiple hidden />
+    </div>
+
+    <div class="dock-divider"></div>
+
+    <div class="dock-links-wrap">
+      <div id="quick-links" class="quick-links"></div>
+      <button id="add-link-btn" class="dock-mini-btn" title="添加自定义快捷入口（右键已有标签可删除）">＋</button>
+    </div>
+  </footer>
+
+  <!-- 添加自定义传送门弹窗 -->
+  <div id="link-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="link-modal-title">
+    <div class="modal-card glass">
+      <div class="modal-header">
+        <h3 id="link-modal-title">添加大厅快捷传送门</h3>
+        <button id="close-link-modal" class="dock-mini-btn" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field-label">图标（Emoji）
+          <input id="link-icon-input" type="text" maxlength="4" value="⭐" />
+        </label>
+        <label class="field-label">名称
+          <input id="link-name-input" type="text" placeholder="例如：B站 / Pixiv" />
+        </label>
+        <label class="field-label">网址
+          <input id="link-url-input" type="url" placeholder="https://..." />
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button id="reset-links-btn" class="mini-link-btn">恢复默认</button>
+        <button id="save-link-btn" class="pill-btn accent-btn">保存入口</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 底部轻量 Toast 提示 -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <!-- 本地打包的 Live2D 运行时核心库（同时支持 Cubism 2 与 Cubism 3/4） -->
+  <!-- 本地打包的核心运行库：Live2D (Cubism 2 + 3/4)、Spine (4.1 + 4.2)、JSZip -->
   <script src="vendor/live2d.min.js"></script>
   <script src="vendor/live2dcubismcore.min.js"></script>
   <script src="vendor/pixi.min.js"></script>
   <script src="vendor/pixi-live2d-display.min.js"></script>
   <script src="vendor/jszip.min.js"></script>
+  <script src="vendor/spine-webgl-4.1.min.js"></script>
+  <script>window.Spine41 = window.spine;</script>
+  <script src="vendor/spine-webgl-4.2.min.js"></script>
+  <script>window.Spine42 = window.spine;</script>
+  <script src="spine-stage.js"></script>
+  <script src="ambient-dock.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

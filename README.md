@@ -1,57 +1,35 @@
-# Live2D Room · 沉浸式角色展厅
+# Live2D Room v2.0 · 双引擎二次元角色大厅
 
-纯静态、零构建依赖的 **Live2D 角色展示与互动小站**，支持直接托管在 GitHub Pages 上，同时兼容 **Cubism 2（`.model.json`）** 与 **Cubism 3 / 4（`.model3.json`）** 模型。
+纯静态、零构建依赖的 **Live2D + Spine 4.1/4.2 + 2.5D 视差立绘** 沉浸式展示大厅，托管在 GitHub Pages 上即可直接作为私人角色展厅或浏览器主页使用。
 
-## 核心功能
+## 核心特性
 
-- **开箱即玩**：内置 3 个 Live2D 官方免费示例模型（`Mao`、`Haru`、`Hiyori`），包含表情切换、魔法特效动作、语音与口型同步。
-- **本地离线拖拽预览**：直接把电脑里收藏的任意游戏 Live2D 文件夹或 `.zip` 压缩包拖进网页即可 60fps 渲染互动，文件完全在本地浏览器内存解析，不上传任何服务器。
-- **自由舞台控制**：眼神/头部追踪、滚轮缩放、左键拖移站位、水平翻转、HitArea 点击热区可视化、7 套预设背景 + 自定义背景图上传。
-- **沉浸模式与高清截图**：按 `H` 键一键隐藏全部 UI，支持一键保存「舞台截图」和「透明底 PNG 抠图」。
-
-## 如何添加自己的游戏 Live2D 模型到展柜
-
-### 方式一：本地随时拖入预览（最省事，不进仓库）
-打开网页后，直接把本地包含 `.model3.json`（或 `.model.json`）的**文件夹或 ZIP 压缩包**拖到窗口里，或者点击左侧「导入文件夹 / 导入 ZIP」按钮即可预览。
-
-### 方式二：长期放进网站展柜（推上 GitHub）
-1. 将角色模型文件夹放进本项目的 `models/` 目录，例如：`models/MyCharacter/`。
-2. 打开 `models/models.json`，在 `"models"` 数组里新增一项：
-
-```json
-{
-  "id": "my-char",
-  "name": "角色名称",
-  "subtitle": "来自某某游戏 · 皮肤名",
-  "version": "Cubism 4",
-  "path": "models/MyCharacter/MyCharacter.model3.json",
-  "accent": "#c084fc",
-  "scale": 1.0,
-  "offsetY": 0.04,
-  "tags": ["自定义", "Live2D"],
-  "greetings": ["欢迎回来！"],
-  "credit": "仅供个人欣赏展示"
-}
-```
-
-3. 提交并推送到 GitHub：
-
-```bash
-git add .
-git commit -m "feat: add new live2d model"
-git push
-```
-
-等待约 30～60 秒，GitHub Pages 就会自动更新上线。
+1. **三合一全能舞台引擎**
+   - **Live2D（Cubism 2 + 3/4）**：开箱内置 `Mao`、`Haru`、`Hiyori` 三位官方免费示例角色，支持眼神追踪、点击热区互动、表情与动作点播、语音口型同步。
+   - **Spine WebGL（4.1 & 4.2 自动识别与热切换）**：把本地包含 `.skel`（或 `.skel.bytes` / `.json`）+ `.atlas`（或 `.atlas.txt`）+ 贴图的文件夹或 `.zip` 拖进页面即可纯本地离线渲染（兼容《棕色尘埃 2》《明日方舟》《蔚蓝档案》《NIKKE》等常见二游 Spine 资产），支持皮肤切换、动画点播、播放/暂停、倍速调节与 PMA 预乘通道一键纠偏。
+   - **2.5D 视差动态立绘**：拖入任意单张高清 PNG / JPG / WebP 立绘，即可获得鼠标 3D 景深倾斜 + 呼吸起伏 + 发光轮廓效果。
+2. **氛围粒子与自由舞台**
+   - 内置 7 套调色背景（极光/暮樱/赛博/画室/网格/绿幕/透明）+ 自定义背景图上传与模糊度调节。
+   - 全舞台氛围粒子特效：**星尘光斑 / 暮樱飘落 / 细雪飘零**。
+   - 一键保存「舞台截图」或「透明底 PNG 抠图」。
+3. **底部秘密大厅 Dock**
+   - 实时数字时钟与日期。
+   - **迷你 BGM 音乐盒**：点击即可播放内置柔和「星空八音盒」，也支持导入或拖入本地 MP3 / FLAC / WAV 歌单循环播放。
+   - **可自定义快捷传送门**：点击 `＋` 新增常用站点，右键标签删除，自动保存到浏览器本地存储。
 
 ## 快捷键
 
-- `H`：切换沉浸模式（隐藏/显示全部界面）
-- `Space`：随机触发动作与表情
+- `H` / `Esc`：切换或退出沉浸模式（隐藏全部 UI 与底部 Dock）
+- `Space`：随机触发动作 / 表情 / 氛围特效
 - `R` / 双击画布：复位缩放与站位
-- `L` / `K`：展开或收起左右面板
+- `L` / `K`：展开或收起左右侧栏
 
-## 致谢与声明
+## 如何长期添加角色到线上展柜
 
-- 渲染基于 [PixiJS](https://pixijs.com/) 与 [pixi-live2d-display](https://github.com/guansss/pixi-live2d-display)。
-- 默认展示的 `Mao`、`Haru`、`Hiyori` 为 Live2D Inc. 提供的官方免费示例模型（来自 `Live2D/CubismWebSamples`），仅供非商业学习与个人展示使用。
+将 Live2D 模型文件夹放入 `models/`，在 `models/models.json` 中追加一项后推送到 `main` 分支即可自动部署：
+
+```bash
+git add .
+git commit -m "feat: add new model"
+git push
+```
