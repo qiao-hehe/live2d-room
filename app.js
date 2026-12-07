@@ -32,6 +32,7 @@
 
     activeModelBadge: document.getElementById('active-model-badge'),
     modelCount: document.getElementById('model-count'),
+    modelCategoryBar: document.getElementById('model-category-bar'),
     modelList: document.getElementById('model-list'),
     modelCredit: document.getElementById('model-credit'),
 
@@ -136,6 +137,7 @@
 
     currentBgClass: 'bg-aurora',
     customBgUrl: null,
+    modelCategoryFilter: 'all',
     spineAnimFilter: 'all',
     pointers: new Map(),
     pinching: false,
@@ -742,9 +744,45 @@
     dom.motionCount.textContent = `${total} 个`;
   }
 
-  // ========== 渲染左侧角色列表 ==========
+  // ========== 渲染左侧角色列表（支持多游戏分类筛选） ==========
   function renderModelList() {
     dom.modelCount.textContent = String(state.models.length);
+
+    // 统计各游戏分类数量，多于 1 个分类时自动显示分组筛选条
+    if (dom.modelCategoryBar) {
+      const catCounts = new Map();
+      state.models.forEach((m) => {
+        const cat = m.category || (m.isLocal ? '本地导入' : '默认');
+        catCounts.set(cat, (catCounts.get(cat) || 0) + 1);
+      });
+
+      if (catCounts.size > 1) {
+        dom.modelCategoryBar.hidden = false;
+        dom.modelCategoryBar.innerHTML = '';
+        const items = [['all', `全部 (${state.models.length})`]];
+        catCounts.forEach((cnt, cat) => items.push([cat, `${cat} (${cnt})`]));
+
+        if (state.modelCategoryFilter !== 'all' && !catCounts.has(state.modelCategoryFilter)) {
+          state.modelCategoryFilter = 'all';
+        }
+
+        items.forEach(([key, label]) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'chip-btn' + (state.modelCategoryFilter === key ? ' active' : '');
+          b.textContent = label;
+          b.addEventListener('click', () => {
+            state.modelCategoryFilter = key;
+            renderModelList();
+          });
+          dom.modelCategoryBar.appendChild(b);
+        });
+      } else {
+        dom.modelCategoryBar.hidden = true;
+        state.modelCategoryFilter = 'all';
+      }
+    }
+
     dom.modelList.innerHTML = '';
 
     if (!state.models.length) {
@@ -752,7 +790,12 @@
       return;
     }
 
-    state.models.forEach((entry) => {
+    const visibleModels =
+      state.modelCategoryFilter === 'all'
+        ? state.models
+        : state.models.filter((m) => (m.category || (m.isLocal ? '本地导入' : '默认')) === state.modelCategoryFilter);
+
+    visibleModels.forEach((entry) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'model-card' + (state.currentEntry && state.currentEntry.id === entry.id ? ' active' : '');

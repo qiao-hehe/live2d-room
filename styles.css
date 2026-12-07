@@ -412,6 +412,19 @@ body.bg-checker .ambient-glow {
   color: var(--text-muted);
 }
 
+/* 左侧展柜游戏分组筛选条 */
+.model-category-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 12px 2px;
+}
+
+.model-category-bar .chip-btn {
+  padding: 5px 9px;
+  font-size: 11px;
+}
+
 /* 角色卡片列表 */
 .model-list {
   flex: 1;

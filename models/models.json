@@ -1,498 +1,704 @@
 {
-    "models":  [
-                   {
-                       "id":  "bd2-dating1",
-                       "kind":  "spine",
-                       "name":  "有缘之客 #01",
-                       "subtitle":  "Brown Dust 2 · illust_dating1",
-                       "version":  "Spine 4.2",
-                       "spineVersion":  "4.2",
-                       "pma":  false,
-                       "skelPath":  "models/illust_dating1/illust_dating1.skel",
-                       "atlasPath":  "models/illust_dating1/illust_dating1.atlas",
-                       "accent":  "#f472b6",
-                       "scale":  1,
-                       "tags":  [
-                                    "BD2 有缘之客",
-                                    "Spine 4.2",
-                                    "多段互动动画"
-                                ],
-                       "credit":  "BD2 Fated Guest (illust_dating1)"
-                   },
-                   {
-                       "id":  "bd2-dating2",
-                       "kind":  "spine",
-                       "name":  "有缘之客 #02",
-                       "subtitle":  "Brown Dust 2 · illust_dating2",
-                       "version":  "Spine 4.2",
-                       "spineVersion":  "4.2",
-                       "pma":  false,
-                       "skelPath":  "models/illust_dating2/illust_dating2.skel",
-                       "atlasPath":  "models/illust_dating2/illust_dating2.atlas",
-                       "accent":  "#c084fc",
-                       "scale":  1,
-                       "tags":  [
-                                    "BD2 有缘之客",
-                                    "Spine 4.2",
-                                    "多段互动动画"
-                                ],
-                       "credit":  "BD2 Fated Guest (illust_dating2)"
-                   },
-                   {
-                       "id":  "bd2-dating3",
-                       "kind":  "spine",
-                       "name":  "有缘之客 #03",
-                       "subtitle":  "Brown Dust 2 · illust_dating3",
-                       "version":  "Spine 4.2",
-                       "spineVersion":  "4.2",
-                       "pma":  false,
-                       "skelPath":  "models/illust_dating3/illust_dating3.skel",
-                       "atlasPath":  "models/illust_dating3/illust_dating3.atlas",
-                       "accent":  "#60a5fa",
-                       "scale":  1,
-                       "tags":  [
-                                    "BD2 有缘之客",
-                                    "Spine 4.2",
-                                    "多段互动动画"
-                                ],
-                       "credit":  "BD2 Fated Guest (illust_dating3)"
-                   },
-                   {
-                       "id":  "bd2-dating4",
-                       "kind":  "spine",
-                       "name":  "有缘之客 #04",
-                       "subtitle":  "Brown Dust 2 · illust_dating4",
-                       "version":  "Spine 4.2",
-                       "spineVersion":  "4.2",
-                       "pma":  false,
-                       "skelPath":  "models/illust_dating4/illust_dating4.skel",
-                       "atlasPath":  "models/illust_dating4/illust_dating4.atlas",
-                       "accent":  "#fb7185",
-                       "scale":  1,
-                       "tags":  [
-                                    "BD2 有缘之客",
-                                    "Spine 4.2",
-                                    "多段互动动画"
-                                ],
-                       "credit":  "BD2 Fated Guest (illust_dating4)"
-                   },
-                   {
-                       "id":  "bd2-dating5",
-                       "kind":  "spine",
-                       "name":  "有缘之客 #05",
-                       "subtitle":  "Brown Dust 2 · illust_dating5",
-                       "version":  "Spine 4.2",
-                       "spineVersion":  "4.2",
-                       "pma":  false,
-                       "skelPath":  "models/illust_dating5/illust_dating5.skel",
-                       "atlasPath":  "models/illust_dating5/illust_dating5.atlas",
-                       "accent":  "#fbbf24",
-                       "scale":  1,
-                       "tags":  [
-                                    "BD2 有缘之客",
-                                    "Spine 4.2",
-                                    "多段互动动画"
-                                ],
-                       "credit":  "BD2 Fated Guest (illust_dating5)"
-                   },
-                   {
-                       "id":  "bd2-dating6",
-                       "kind":  "spine",
-                       "name":  "有缘之客 #06",
-                       "subtitle":  "Brown Dust 2 · illust_dating6",
-                       "version":  "Spine 4.2",
-                       "spineVersion":  "4.2",
-                       "pma":  false,
-                       "skelPath":  "models/illust_dating6/illust_dating6.skel",
-                       "atlasPath":  "models/illust_dating6/illust_dating6.atlas",
-                       "accent":  "#34d399",
-                       "scale":  1,
-                       "tags":  [
-                                    "BD2 有缘之客",
-                                    "Spine 4.2",
-                                    "多段互动动画"
-                                ],
-                       "credit":  "BD2 Fated Guest (illust_dating6)"
-                   },
-                   {
-                       "id":  "bd2-dating7",
-                       "kind":  "spine",
-                       "name":  "有缘之客 #07",
-                       "subtitle":  "Brown Dust 2 · illust_dating7",
-                       "version":  "Spine 4.2",
-                       "spineVersion":  "4.2",
-                       "pma":  false,
-                       "skelPath":  "models/illust_dating7/illust_dating7.skel",
-                       "atlasPath":  "models/illust_dating7/illust_dating7.atlas",
-                       "accent":  "#38bdf8",
-                       "scale":  1,
-                       "tags":  [
-                                    "BD2 有缘之客",
-                                    "Spine 4.2",
-                                    "多段互动动画"
-                                ],
-                       "credit":  "BD2 Fated Guest (illust_dating7)"
-                   },
-                   {
-                       "id":  "bd2-dating8",
-                       "kind":  "spine",
-                       "name":  "有缘之客 #08",
-                       "subtitle":  "Brown Dust 2 · illust_dating8",
-                       "version":  "Spine 4.2",
-                       "spineVersion":  "4.2",
-                       "pma":  false,
-                       "skelPath":  "models/illust_dating8/illust_dating8.skel",
-                       "atlasPath":  "models/illust_dating8/illust_dating8.atlas",
-                       "accent":  "#a78bfa",
-                       "scale":  1,
-                       "tags":  [
-                                    "BD2 有缘之客",
-                                    "Spine 4.2",
-                                    "多段互动动画"
-                                ],
-                       "credit":  "BD2 Fated Guest (illust_dating8)"
-                   },
-                   {
-                       "id":  "bd2-dating9",
-                       "kind":  "spine",
-                       "name":  "有缘之客 #09",
-                       "subtitle":  "Brown Dust 2 · illust_dating9",
-                       "version":  "Spine 4.2",
-                       "spineVersion":  "4.2",
-                       "pma":  false,
-                       "skelPath":  "models/illust_dating9/illust_dating9.skel",
-                       "atlasPath":  "models/illust_dating9/illust_dating9.atlas",
-                       "accent":  "#f472b6",
-                       "scale":  1,
-                       "tags":  [
-                                    "BD2 有缘之客",
-                                    "Spine 4.2",
-                                    "多段互动动画"
-                                ],
-                       "credit":  "BD2 Fated Guest (illust_dating9)"
-                   },
-                   {
-                       "id":  "bd2-dating10",
-                       "kind":  "spine",
-                       "name":  "有缘之客 #10",
-                       "subtitle":  "Brown Dust 2 · illust_dating10",
-                       "version":  "Spine 4.2",
-                       "spineVersion":  "4.2",
-                       "pma":  false,
-                       "skelPath":  "models/illust_dating10/illust_dating10.skel",
-                       "atlasPath":  "models/illust_dating10/illust_dating10.atlas",
-                       "accent":  "#c084fc",
-                       "scale":  1,
-                       "tags":  [
-                                    "BD2 有缘之客",
-                                    "Spine 4.2",
-                                    "多段互动动画"
-                                ],
-                       "credit":  "BD2 Fated Guest (illust_dating10)"
-                   },
-                   {
-                       "id":  "bd2-dating11",
-                       "kind":  "spine",
-                       "name":  "有缘之客 #11",
-                       "subtitle":  "Brown Dust 2 · illust_dating11",
-                       "version":  "Spine 4.2",
-                       "spineVersion":  "4.2",
-                       "pma":  false,
-                       "skelPath":  "models/illust_dating11/illust_dating11.skel",
-                       "atlasPath":  "models/illust_dating11/illust_dating11.atlas",
-                       "accent":  "#60a5fa",
-                       "scale":  1,
-                       "tags":  [
-                                    "BD2 有缘之客",
-                                    "Spine 4.2",
-                                    "多段互动动画"
-                                ],
-                       "credit":  "BD2 Fated Guest (illust_dating11)"
-                   },
-                   {
-                       "id":  "bd2-dating12",
-                       "kind":  "spine",
-                       "name":  "有缘之客 #12",
-                       "subtitle":  "Brown Dust 2 · illust_dating12",
-                       "version":  "Spine 4.2",
-                       "spineVersion":  "4.2",
-                       "pma":  false,
-                       "skelPath":  "models/illust_dating12/illust_dating12.skel",
-                       "atlasPath":  "models/illust_dating12/illust_dating12.atlas",
-                       "accent":  "#fb7185",
-                       "scale":  1,
-                       "tags":  [
-                                    "BD2 有缘之客",
-                                    "Spine 4.2",
-                                    "多段互动动画"
-                                ],
-                       "credit":  "BD2 Fated Guest (illust_dating12)"
-                   },
-                   {
-                       "id":  "bd2-dating13",
-                       "kind":  "spine",
-                       "name":  "有缘之客 #13",
-                       "subtitle":  "Brown Dust 2 · illust_dating13",
-                       "version":  "Spine 4.2",
-                       "spineVersion":  "4.2",
-                       "pma":  false,
-                       "skelPath":  "models/illust_dating13/illust_dating13.skel",
-                       "atlasPath":  "models/illust_dating13/illust_dating13.atlas",
-                       "accent":  "#fbbf24",
-                       "scale":  1,
-                       "tags":  [
-                                    "BD2 有缘之客",
-                                    "Spine 4.2",
-                                    "多段互动动画"
-                                ],
-                       "credit":  "BD2 Fated Guest (illust_dating13)"
-                   },
-                   {
-                       "id":  "bd2-dating14",
-                       "kind":  "spine",
-                       "name":  "有缘之客 #14",
-                       "subtitle":  "Brown Dust 2 · illust_dating14",
-                       "version":  "Spine 4.2",
-                       "spineVersion":  "4.2",
-                       "pma":  false,
-                       "skelPath":  "models/illust_dating14/illust_dating14.skel",
-                       "atlasPath":  "models/illust_dating14/illust_dating14.atlas",
-                       "accent":  "#34d399",
-                       "scale":  1,
-                       "tags":  [
-                                    "BD2 有缘之客",
-                                    "Spine 4.2",
-                                    "多段互动动画"
-                                ],
-                       "credit":  "BD2 Fated Guest (illust_dating14)"
-                   },
-                   {
-                       "id":  "bd2-dating15",
-                       "kind":  "spine",
-                       "name":  "有缘之客 #15",
-                       "subtitle":  "Brown Dust 2 · illust_dating15",
-                       "version":  "Spine 4.2",
-                       "spineVersion":  "4.2",
-                       "pma":  false,
-                       "skelPath":  "models/illust_dating15/illust_dating15.skel",
-                       "atlasPath":  "models/illust_dating15/illust_dating15.atlas",
-                       "accent":  "#38bdf8",
-                       "scale":  1,
-                       "tags":  [
-                                    "BD2 有缘之客",
-                                    "Spine 4.2",
-                                    "多段互动动画"
-                                ],
-                       "credit":  "BD2 Fated Guest (illust_dating15)"
-                   },
-                   {
-                       "id":  "bd2-dating16",
-                       "kind":  "spine",
-                       "name":  "有缘之客 #16",
-                       "subtitle":  "Brown Dust 2 · illust_dating16",
-                       "version":  "Spine 4.2",
-                       "spineVersion":  "4.2",
-                       "pma":  false,
-                       "skelPath":  "models/illust_dating16/illust_dating16.skel",
-                       "atlasPath":  "models/illust_dating16/illust_dating16.atlas",
-                       "accent":  "#a78bfa",
-                       "scale":  1,
-                       "tags":  [
-                                    "BD2 有缘之客",
-                                    "Spine 4.2",
-                                    "多段互动动画"
-                                ],
-                       "credit":  "BD2 Fated Guest (illust_dating16)"
-                   },
-                   {
-                       "id":  "bd2-dating16-c",
-                       "kind":  "spine",
-                       "name":  "有缘之客 #16C",
-                       "subtitle":  "Brown Dust 2 · illust_dating16_c",
-                       "version":  "Spine 4.2",
-                       "spineVersion":  "4.2",
-                       "pma":  false,
-                       "skelPath":  "models/illust_dating16_c/illust_dating16_c.skel",
-                       "atlasPath":  "models/illust_dating16_c/illust_dating16_c.atlas",
-                       "accent":  "#f472b6",
-                       "scale":  1,
-                       "tags":  [
-                                    "BD2 有缘之客",
-                                    "Spine 4.2",
-                                    "多段互动动画"
-                                ],
-                       "credit":  "BD2 Fated Guest (illust_dating16_c)"
-                   },
-                   {
-                       "id":  "bd2-dating17",
-                       "kind":  "spine",
-                       "name":  "有缘之客 #17",
-                       "subtitle":  "Brown Dust 2 · illust_dating17",
-                       "version":  "Spine 4.2",
-                       "spineVersion":  "4.2",
-                       "pma":  false,
-                       "skelPath":  "models/illust_dating17/illust_dating17.skel",
-                       "atlasPath":  "models/illust_dating17/illust_dating17.atlas",
-                       "accent":  "#c084fc",
-                       "scale":  1,
-                       "tags":  [
-                                    "BD2 有缘之客",
-                                    "Spine 4.2",
-                                    "多段互动动画"
-                                ],
-                       "credit":  "BD2 Fated Guest (illust_dating17)"
-                   },
-                   {
-                       "id":  "bd2-dating18",
-                       "kind":  "spine",
-                       "name":  "有缘之客 #18",
-                       "subtitle":  "Brown Dust 2 · illust_dating18",
-                       "version":  "Spine 4.2",
-                       "spineVersion":  "4.2",
-                       "pma":  false,
-                       "skelPath":  "models/illust_dating18/illust_dating18.skel",
-                       "atlasPath":  "models/illust_dating18/illust_dating18.atlas",
-                       "accent":  "#60a5fa",
-                       "scale":  1,
-                       "tags":  [
-                                    "BD2 有缘之客",
-                                    "Spine 4.2",
-                                    "多段互动动画"
-                                ],
-                       "credit":  "BD2 Fated Guest (illust_dating18)"
-                   },
-                   {
-                       "id":  "bd2-dating19",
-                       "kind":  "spine",
-                       "name":  "有缘之客 #19",
-                       "subtitle":  "Brown Dust 2 · illust_dating19",
-                       "version":  "Spine 4.2",
-                       "spineVersion":  "4.2",
-                       "pma":  false,
-                       "skelPath":  "models/illust_dating19/illust_dating19.skel",
-                       "atlasPath":  "models/illust_dating19/illust_dating19.atlas",
-                       "accent":  "#fb7185",
-                       "scale":  1,
-                       "tags":  [
-                                    "BD2 有缘之客",
-                                    "Spine 4.2",
-                                    "多段互动动画"
-                                ],
-                       "credit":  "BD2 Fated Guest (illust_dating19)"
-                   },
-                   {
-                       "id":  "bd2-dating20",
-                       "kind":  "spine",
-                       "name":  "有缘之客 #20",
-                       "subtitle":  "Brown Dust 2 · illust_dating20",
-                       "version":  "Spine 4.2",
-                       "spineVersion":  "4.2",
-                       "pma":  false,
-                       "skelPath":  "models/illust_dating20/illust_dating20.skel",
-                       "atlasPath":  "models/illust_dating20/illust_dating20.atlas",
-                       "accent":  "#fbbf24",
-                       "scale":  1,
-                       "tags":  [
-                                    "BD2 有缘之客",
-                                    "Spine 4.2",
-                                    "多段互动动画"
-                                ],
-                       "credit":  "BD2 Fated Guest (illust_dating20)"
-                   },
-                   {
-                       "id":  "bd2-dating21",
-                       "kind":  "spine",
-                       "name":  "有缘之客 #21",
-                       "subtitle":  "Brown Dust 2 · illust_dating21",
-                       "version":  "Spine 4.2",
-                       "spineVersion":  "4.2",
-                       "pma":  false,
-                       "skelPath":  "models/illust_dating21/illust_dating21.skel",
-                       "atlasPath":  "models/illust_dating21/illust_dating21.atlas",
-                       "accent":  "#34d399",
-                       "scale":  1,
-                       "tags":  [
-                                    "BD2 有缘之客",
-                                    "Spine 4.2",
-                                    "多段互动动画"
-                                ],
-                       "credit":  "BD2 Fated Guest (illust_dating21)"
-                   },
-                   {
-                       "id":  "bd2-dating22-1",
-                       "kind":  "spine",
-                       "name":  "有缘之客 #22-1",
-                       "subtitle":  "Brown Dust 2 · illust_dating22_1",
-                       "version":  "Spine 4.2",
-                       "spineVersion":  "4.2",
-                       "pma":  false,
-                       "skelPath":  "models/illust_dating22_1/illust_dating22_1.skel",
-                       "atlasPath":  "models/illust_dating22_1/illust_dating22_1.atlas",
-                       "accent":  "#38bdf8",
-                       "scale":  1,
-                       "tags":  [
-                                    "BD2 有缘之客",
-                                    "Spine 4.2",
-                                    "多段互动动画"
-                                ],
-                       "credit":  "BD2 Fated Guest (illust_dating22_1)"
-                   },
-                   {
-                       "id":  "bd2-dating22-2",
-                       "kind":  "spine",
-                       "name":  "有缘之客 #22-2",
-                       "subtitle":  "Brown Dust 2 · illust_dating22_2",
-                       "version":  "Spine 4.2",
-                       "spineVersion":  "4.2",
-                       "pma":  false,
-                       "skelPath":  "models/illust_dating22_2/illust_dating22_2.skel",
-                       "atlasPath":  "models/illust_dating22_2/illust_dating22_2.atlas",
-                       "accent":  "#a78bfa",
-                       "scale":  1,
-                       "tags":  [
-                                    "BD2 有缘之客",
-                                    "Spine 4.2",
-                                    "多段互动动画"
-                                ],
-                       "credit":  "BD2 Fated Guest (illust_dating22_2)"
-                   },
-                   {
-                       "id":  "bd2-dating23-1",
-                       "kind":  "spine",
-                       "name":  "有缘之客 #23-1",
-                       "subtitle":  "Brown Dust 2 · illust_dating23_1",
-                       "version":  "Spine 4.2",
-                       "spineVersion":  "4.2",
-                       "pma":  false,
-                       "skelPath":  "models/illust_dating23_1/illust_dating23_1.skel",
-                       "atlasPath":  "models/illust_dating23_1/illust_dating23_1.atlas",
-                       "accent":  "#f472b6",
-                       "scale":  1,
-                       "tags":  [
-                                    "BD2 有缘之客",
-                                    "Spine 4.2",
-                                    "多段互动动画"
-                                ],
-                       "credit":  "BD2 Fated Guest (illust_dating23_1)"
-                   },
-                   {
-                       "id":  "bd2-dating23-2",
-                       "kind":  "spine",
-                       "name":  "有缘之客 #23-2",
-                       "subtitle":  "Brown Dust 2 · illust_dating23_2",
-                       "version":  "Spine 4.2",
-                       "spineVersion":  "4.2",
-                       "pma":  false,
-                       "skelPath":  "models/illust_dating23_2/illust_dating23_2.skel",
-                       "atlasPath":  "models/illust_dating23_2/illust_dating23_2.atlas",
-                       "accent":  "#c084fc",
-                       "scale":  1,
-                       "tags":  [
-                                    "BD2 有缘之客",
-                                    "Spine 4.2",
-                                    "多段互动动画"
-                                ],
-                       "credit":  "BD2 Fated Guest (illust_dating23_2)"
-                   }
-               ]
+  "models": [
+    {
+      "id": "bd2-dating1",
+      "kind": "spine",
+      "name": "有缘之客 #01",
+      "subtitle": "Brown Dust 2 · illust_dating1",
+      "version": "Spine 4.2",
+      "spineVersion": "4.2",
+      "pma": false,
+      "skelPath": "models/illust_dating1/illust_dating1.skel",
+      "atlasPath": "models/illust_dating1/illust_dating1.atlas",
+      "accent": "#f472b6",
+      "scale": 1,
+      "tags": [
+        "BD2 有缘之客",
+        "Spine 4.2",
+        "多段互动动画"
+      ],
+      "credit": "BD2 Fated Guest (illust_dating1)",
+      "category": "BD2 有缘之客"
+    },
+    {
+      "id": "bd2-dating2",
+      "kind": "spine",
+      "name": "有缘之客 #02",
+      "subtitle": "Brown Dust 2 · illust_dating2",
+      "version": "Spine 4.2",
+      "spineVersion": "4.2",
+      "pma": false,
+      "skelPath": "models/illust_dating2/illust_dating2.skel",
+      "atlasPath": "models/illust_dating2/illust_dating2.atlas",
+      "accent": "#c084fc",
+      "scale": 1,
+      "tags": [
+        "BD2 有缘之客",
+        "Spine 4.2",
+        "多段互动动画"
+      ],
+      "credit": "BD2 Fated Guest (illust_dating2)",
+      "category": "BD2 有缘之客"
+    },
+    {
+      "id": "bd2-dating3",
+      "kind": "spine",
+      "name": "有缘之客 #03",
+      "subtitle": "Brown Dust 2 · illust_dating3",
+      "version": "Spine 4.2",
+      "spineVersion": "4.2",
+      "pma": false,
+      "skelPath": "models/illust_dating3/illust_dating3.skel",
+      "atlasPath": "models/illust_dating3/illust_dating3.atlas",
+      "accent": "#60a5fa",
+      "scale": 1,
+      "tags": [
+        "BD2 有缘之客",
+        "Spine 4.2",
+        "多段互动动画"
+      ],
+      "credit": "BD2 Fated Guest (illust_dating3)",
+      "category": "BD2 有缘之客"
+    },
+    {
+      "id": "bd2-dating4",
+      "kind": "spine",
+      "name": "有缘之客 #04",
+      "subtitle": "Brown Dust 2 · illust_dating4",
+      "version": "Spine 4.2",
+      "spineVersion": "4.2",
+      "pma": false,
+      "skelPath": "models/illust_dating4/illust_dating4.skel",
+      "atlasPath": "models/illust_dating4/illust_dating4.atlas",
+      "accent": "#fb7185",
+      "scale": 1,
+      "tags": [
+        "BD2 有缘之客",
+        "Spine 4.2",
+        "多段互动动画"
+      ],
+      "credit": "BD2 Fated Guest (illust_dating4)",
+      "category": "BD2 有缘之客"
+    },
+    {
+      "id": "bd2-dating5",
+      "kind": "spine",
+      "name": "有缘之客 #05",
+      "subtitle": "Brown Dust 2 · illust_dating5",
+      "version": "Spine 4.2",
+      "spineVersion": "4.2",
+      "pma": false,
+      "skelPath": "models/illust_dating5/illust_dating5.skel",
+      "atlasPath": "models/illust_dating5/illust_dating5.atlas",
+      "accent": "#fbbf24",
+      "scale": 1,
+      "tags": [
+        "BD2 有缘之客",
+        "Spine 4.2",
+        "多段互动动画"
+      ],
+      "credit": "BD2 Fated Guest (illust_dating5)",
+      "category": "BD2 有缘之客"
+    },
+    {
+      "id": "bd2-dating6",
+      "kind": "spine",
+      "name": "有缘之客 #06",
+      "subtitle": "Brown Dust 2 · illust_dating6",
+      "version": "Spine 4.2",
+      "spineVersion": "4.2",
+      "pma": false,
+      "skelPath": "models/illust_dating6/illust_dating6.skel",
+      "atlasPath": "models/illust_dating6/illust_dating6.atlas",
+      "accent": "#34d399",
+      "scale": 1,
+      "tags": [
+        "BD2 有缘之客",
+        "Spine 4.2",
+        "多段互动动画"
+      ],
+      "credit": "BD2 Fated Guest (illust_dating6)",
+      "category": "BD2 有缘之客"
+    },
+    {
+      "id": "bd2-dating7",
+      "kind": "spine",
+      "name": "有缘之客 #07",
+      "subtitle": "Brown Dust 2 · illust_dating7",
+      "version": "Spine 4.2",
+      "spineVersion": "4.2",
+      "pma": false,
+      "skelPath": "models/illust_dating7/illust_dating7.skel",
+      "atlasPath": "models/illust_dating7/illust_dating7.atlas",
+      "accent": "#38bdf8",
+      "scale": 1,
+      "tags": [
+        "BD2 有缘之客",
+        "Spine 4.2",
+        "多段互动动画"
+      ],
+      "credit": "BD2 Fated Guest (illust_dating7)",
+      "category": "BD2 有缘之客"
+    },
+    {
+      "id": "bd2-dating8",
+      "kind": "spine",
+      "name": "有缘之客 #08",
+      "subtitle": "Brown Dust 2 · illust_dating8",
+      "version": "Spine 4.2",
+      "spineVersion": "4.2",
+      "pma": false,
+      "skelPath": "models/illust_dating8/illust_dating8.skel",
+      "atlasPath": "models/illust_dating8/illust_dating8.atlas",
+      "accent": "#a78bfa",
+      "scale": 1,
+      "tags": [
+        "BD2 有缘之客",
+        "Spine 4.2",
+        "多段互动动画"
+      ],
+      "credit": "BD2 Fated Guest (illust_dating8)",
+      "category": "BD2 有缘之客"
+    },
+    {
+      "id": "bd2-dating9",
+      "kind": "spine",
+      "name": "有缘之客 #09",
+      "subtitle": "Brown Dust 2 · illust_dating9",
+      "version": "Spine 4.2",
+      "spineVersion": "4.2",
+      "pma": false,
+      "skelPath": "models/illust_dating9/illust_dating9.skel",
+      "atlasPath": "models/illust_dating9/illust_dating9.atlas",
+      "accent": "#f472b6",
+      "scale": 1,
+      "tags": [
+        "BD2 有缘之客",
+        "Spine 4.2",
+        "多段互动动画"
+      ],
+      "credit": "BD2 Fated Guest (illust_dating9)",
+      "category": "BD2 有缘之客"
+    },
+    {
+      "id": "bd2-dating10",
+      "kind": "spine",
+      "name": "有缘之客 #10",
+      "subtitle": "Brown Dust 2 · illust_dating10",
+      "version": "Spine 4.2",
+      "spineVersion": "4.2",
+      "pma": false,
+      "skelPath": "models/illust_dating10/illust_dating10.skel",
+      "atlasPath": "models/illust_dating10/illust_dating10.atlas",
+      "accent": "#c084fc",
+      "scale": 1,
+      "tags": [
+        "BD2 有缘之客",
+        "Spine 4.2",
+        "多段互动动画"
+      ],
+      "credit": "BD2 Fated Guest (illust_dating10)",
+      "category": "BD2 有缘之客"
+    },
+    {
+      "id": "bd2-dating11",
+      "kind": "spine",
+      "name": "有缘之客 #11",
+      "subtitle": "Brown Dust 2 · illust_dating11",
+      "version": "Spine 4.2",
+      "spineVersion": "4.2",
+      "pma": false,
+      "skelPath": "models/illust_dating11/illust_dating11.skel",
+      "atlasPath": "models/illust_dating11/illust_dating11.atlas",
+      "accent": "#60a5fa",
+      "scale": 1,
+      "tags": [
+        "BD2 有缘之客",
+        "Spine 4.2",
+        "多段互动动画"
+      ],
+      "credit": "BD2 Fated Guest (illust_dating11)",
+      "category": "BD2 有缘之客"
+    },
+    {
+      "id": "bd2-dating12",
+      "kind": "spine",
+      "name": "有缘之客 #12",
+      "subtitle": "Brown Dust 2 · illust_dating12",
+      "version": "Spine 4.2",
+      "spineVersion": "4.2",
+      "pma": false,
+      "skelPath": "models/illust_dating12/illust_dating12.skel",
+      "atlasPath": "models/illust_dating12/illust_dating12.atlas",
+      "accent": "#fb7185",
+      "scale": 1,
+      "tags": [
+        "BD2 有缘之客",
+        "Spine 4.2",
+        "多段互动动画"
+      ],
+      "credit": "BD2 Fated Guest (illust_dating12)",
+      "category": "BD2 有缘之客"
+    },
+    {
+      "id": "bd2-dating13",
+      "kind": "spine",
+      "name": "有缘之客 #13",
+      "subtitle": "Brown Dust 2 · illust_dating13",
+      "version": "Spine 4.2",
+      "spineVersion": "4.2",
+      "pma": false,
+      "skelPath": "models/illust_dating13/illust_dating13.skel",
+      "atlasPath": "models/illust_dating13/illust_dating13.atlas",
+      "accent": "#fbbf24",
+      "scale": 1,
+      "tags": [
+        "BD2 有缘之客",
+        "Spine 4.2",
+        "多段互动动画"
+      ],
+      "credit": "BD2 Fated Guest (illust_dating13)",
+      "category": "BD2 有缘之客"
+    },
+    {
+      "id": "bd2-dating14",
+      "kind": "spine",
+      "name": "有缘之客 #14",
+      "subtitle": "Brown Dust 2 · illust_dating14",
+      "version": "Spine 4.2",
+      "spineVersion": "4.2",
+      "pma": false,
+      "skelPath": "models/illust_dating14/illust_dating14.skel",
+      "atlasPath": "models/illust_dating14/illust_dating14.atlas",
+      "accent": "#34d399",
+      "scale": 1,
+      "tags": [
+        "BD2 有缘之客",
+        "Spine 4.2",
+        "多段互动动画"
+      ],
+      "credit": "BD2 Fated Guest (illust_dating14)",
+      "category": "BD2 有缘之客"
+    },
+    {
+      "id": "bd2-dating15",
+      "kind": "spine",
+      "name": "有缘之客 #15",
+      "subtitle": "Brown Dust 2 · illust_dating15",
+      "version": "Spine 4.2",
+      "spineVersion": "4.2",
+      "pma": false,
+      "skelPath": "models/illust_dating15/illust_dating15.skel",
+      "atlasPath": "models/illust_dating15/illust_dating15.atlas",
+      "accent": "#38bdf8",
+      "scale": 1,
+      "tags": [
+        "BD2 有缘之客",
+        "Spine 4.2",
+        "多段互动动画"
+      ],
+      "credit": "BD2 Fated Guest (illust_dating15)",
+      "category": "BD2 有缘之客"
+    },
+    {
+      "id": "bd2-dating16",
+      "kind": "spine",
+      "name": "有缘之客 #16",
+      "subtitle": "Brown Dust 2 · illust_dating16",
+      "version": "Spine 4.2",
+      "spineVersion": "4.2",
+      "pma": false,
+      "skelPath": "models/illust_dating16/illust_dating16.skel",
+      "atlasPath": "models/illust_dating16/illust_dating16.atlas",
+      "accent": "#a78bfa",
+      "scale": 1,
+      "tags": [
+        "BD2 有缘之客",
+        "Spine 4.2",
+        "多段互动动画"
+      ],
+      "credit": "BD2 Fated Guest (illust_dating16)",
+      "category": "BD2 有缘之客"
+    },
+    {
+      "id": "bd2-dating16-c",
+      "kind": "spine",
+      "name": "有缘之客 #16C",
+      "subtitle": "Brown Dust 2 · illust_dating16_c",
+      "version": "Spine 4.2",
+      "spineVersion": "4.2",
+      "pma": false,
+      "skelPath": "models/illust_dating16_c/illust_dating16_c.skel",
+      "atlasPath": "models/illust_dating16_c/illust_dating16_c.atlas",
+      "accent": "#f472b6",
+      "scale": 1,
+      "tags": [
+        "BD2 有缘之客",
+        "Spine 4.2",
+        "多段互动动画"
+      ],
+      "credit": "BD2 Fated Guest (illust_dating16_c)",
+      "category": "BD2 有缘之客"
+    },
+    {
+      "id": "bd2-dating17",
+      "kind": "spine",
+      "name": "有缘之客 #17",
+      "subtitle": "Brown Dust 2 · illust_dating17",
+      "version": "Spine 4.2",
+      "spineVersion": "4.2",
+      "pma": false,
+      "skelPath": "models/illust_dating17/illust_dating17.skel",
+      "atlasPath": "models/illust_dating17/illust_dating17.atlas",
+      "accent": "#c084fc",
+      "scale": 1,
+      "tags": [
+        "BD2 有缘之客",
+        "Spine 4.2",
+        "多段互动动画"
+      ],
+      "credit": "BD2 Fated Guest (illust_dating17)",
+      "category": "BD2 有缘之客"
+    },
+    {
+      "id": "bd2-dating18",
+      "kind": "spine",
+      "name": "有缘之客 #18",
+      "subtitle": "Brown Dust 2 · illust_dating18",
+      "version": "Spine 4.2",
+      "spineVersion": "4.2",
+      "pma": false,
+      "skelPath": "models/illust_dating18/illust_dating18.skel",
+      "atlasPath": "models/illust_dating18/illust_dating18.atlas",
+      "accent": "#60a5fa",
+      "scale": 1,
+      "tags": [
+        "BD2 有缘之客",
+        "Spine 4.2",
+        "多段互动动画"
+      ],
+      "credit": "BD2 Fated Guest (illust_dating18)",
+      "category": "BD2 有缘之客"
+    },
+    {
+      "id": "bd2-dating19",
+      "kind": "spine",
+      "name": "有缘之客 #19",
+      "subtitle": "Brown Dust 2 · illust_dating19",
+      "version": "Spine 4.2",
+      "spineVersion": "4.2",
+      "pma": false,
+      "skelPath": "models/illust_dating19/illust_dating19.skel",
+      "atlasPath": "models/illust_dating19/illust_dating19.atlas",
+      "accent": "#fb7185",
+      "scale": 1,
+      "tags": [
+        "BD2 有缘之客",
+        "Spine 4.2",
+        "多段互动动画"
+      ],
+      "credit": "BD2 Fated Guest (illust_dating19)",
+      "category": "BD2 有缘之客"
+    },
+    {
+      "id": "bd2-dating20",
+      "kind": "spine",
+      "name": "有缘之客 #20",
+      "subtitle": "Brown Dust 2 · illust_dating20",
+      "version": "Spine 4.2",
+      "spineVersion": "4.2",
+      "pma": false,
+      "skelPath": "models/illust_dating20/illust_dating20.skel",
+      "atlasPath": "models/illust_dating20/illust_dating20.atlas",
+      "accent": "#fbbf24",
+      "scale": 1,
+      "tags": [
+        "BD2 有缘之客",
+        "Spine 4.2",
+        "多段互动动画"
+      ],
+      "credit": "BD2 Fated Guest (illust_dating20)",
+      "category": "BD2 有缘之客"
+    },
+    {
+      "id": "bd2-dating21",
+      "kind": "spine",
+      "name": "有缘之客 #21",
+      "subtitle": "Brown Dust 2 · illust_dating21",
+      "version": "Spine 4.2",
+      "spineVersion": "4.2",
+      "pma": false,
+      "skelPath": "models/illust_dating21/illust_dating21.skel",
+      "atlasPath": "models/illust_dating21/illust_dating21.atlas",
+      "accent": "#34d399",
+      "scale": 1,
+      "tags": [
+        "BD2 有缘之客",
+        "Spine 4.2",
+        "多段互动动画"
+      ],
+      "credit": "BD2 Fated Guest (illust_dating21)",
+      "category": "BD2 有缘之客"
+    },
+    {
+      "id": "bd2-dating22-1",
+      "kind": "spine",
+      "name": "有缘之客 #22-1",
+      "subtitle": "Brown Dust 2 · illust_dating22_1",
+      "version": "Spine 4.2",
+      "spineVersion": "4.2",
+      "pma": false,
+      "skelPath": "models/illust_dating22_1/illust_dating22_1.skel",
+      "atlasPath": "models/illust_dating22_1/illust_dating22_1.atlas",
+      "accent": "#38bdf8",
+      "scale": 1,
+      "tags": [
+        "BD2 有缘之客",
+        "Spine 4.2",
+        "多段互动动画"
+      ],
+      "credit": "BD2 Fated Guest (illust_dating22_1)",
+      "category": "BD2 有缘之客"
+    },
+    {
+      "id": "bd2-dating22-2",
+      "kind": "spine",
+      "name": "有缘之客 #22-2",
+      "subtitle": "Brown Dust 2 · illust_dating22_2",
+      "version": "Spine 4.2",
+      "spineVersion": "4.2",
+      "pma": false,
+      "skelPath": "models/illust_dating22_2/illust_dating22_2.skel",
+      "atlasPath": "models/illust_dating22_2/illust_dating22_2.atlas",
+      "accent": "#a78bfa",
+      "scale": 1,
+      "tags": [
+        "BD2 有缘之客",
+        "Spine 4.2",
+        "多段互动动画"
+      ],
+      "credit": "BD2 Fated Guest (illust_dating22_2)",
+      "category": "BD2 有缘之客"
+    },
+    {
+      "id": "bd2-dating23-1",
+      "kind": "spine",
+      "name": "有缘之客 #23-1",
+      "subtitle": "Brown Dust 2 · illust_dating23_1",
+      "version": "Spine 4.2",
+      "spineVersion": "4.2",
+      "pma": false,
+      "skelPath": "models/illust_dating23_1/illust_dating23_1.skel",
+      "atlasPath": "models/illust_dating23_1/illust_dating23_1.atlas",
+      "accent": "#f472b6",
+      "scale": 1,
+      "tags": [
+        "BD2 有缘之客",
+        "Spine 4.2",
+        "多段互动动画"
+      ],
+      "credit": "BD2 Fated Guest (illust_dating23_1)",
+      "category": "BD2 有缘之客"
+    },
+    {
+      "id": "bd2-dating23-2",
+      "kind": "spine",
+      "name": "有缘之客 #23-2",
+      "subtitle": "Brown Dust 2 · illust_dating23_2",
+      "version": "Spine 4.2",
+      "spineVersion": "4.2",
+      "pma": false,
+      "skelPath": "models/illust_dating23_2/illust_dating23_2.skel",
+      "atlasPath": "models/illust_dating23_2/illust_dating23_2.atlas",
+      "accent": "#c084fc",
+      "scale": 1,
+      "tags": [
+        "BD2 有缘之客",
+        "Spine 4.2",
+        "多段互动动画"
+      ],
+      "credit": "BD2 Fated Guest (illust_dating23_2)",
+      "category": "BD2 有缘之客"
+    },
+    {
+      "id": "al-chaijun-6",
+      "category": "碧蓝航线",
+      "kind": "live2d",
+      "name": "柴郡 · chaijun_6",
+      "subtitle": "碧蓝航线 · Cubism 4 (113 段互动动作)",
+      "version": "Cubism 4",
+      "path": "models/al_chaijun_6/chaijun_6.model3.json",
+      "accent": "#f472b6",
+      "scale": 1.0,
+      "offsetY": 0.02,
+      "tags": [
+        "碧蓝航线",
+        "Live2D",
+        "113 动作"
+      ],
+      "credit": "Azur Lane Live2D (chaijun_6)"
+    },
+    {
+      "id": "al-feiteliekaer-4",
+      "category": "碧蓝航线",
+      "kind": "live2d",
+      "name": "腓特烈·卡尔 · feiteliekaer_4",
+      "subtitle": "碧蓝航线 · Cubism 4 (110 段互动动作)",
+      "version": "Cubism 4",
+      "path": "models/al_feiteliekaer_4/feiteliekaer_4.model3.json",
+      "accent": "#c084fc",
+      "scale": 1.0,
+      "offsetY": 0.02,
+      "tags": [
+        "碧蓝航线",
+        "Live2D",
+        "110 动作"
+      ],
+      "credit": "Azur Lane Live2D (feiteliekaer_4)"
+    },
+    {
+      "id": "al-xinnong-5",
+      "category": "碧蓝航线",
+      "kind": "live2d",
+      "name": "信浓 · xinnong_5",
+      "subtitle": "碧蓝航线 · Cubism 4 (76 段互动动作)",
+      "version": "Cubism 4",
+      "path": "models/al_xinnong_5/xinnong_5.model3.json",
+      "accent": "#818cf8",
+      "scale": 0.9,
+      "offsetY": 0.08,
+      "tags": [
+        "碧蓝航线",
+        "Live2D",
+        "76 动作"
+      ],
+      "credit": "Azur Lane Live2D (xinnong_5)"
+    },
+    {
+      "id": "al-pulimaosi-3",
+      "category": "碧蓝航线",
+      "kind": "live2d",
+      "name": "普利茅斯 · pulimaosi_3",
+      "subtitle": "碧蓝航线 · Cubism 4 (84 段互动动作)",
+      "version": "Cubism 4",
+      "path": "models/al_pulimaosi_3/pulimaosi_3.model3.json",
+      "accent": "#60a5fa",
+      "scale": 1.0,
+      "offsetY": 0.02,
+      "tags": [
+        "碧蓝航线",
+        "Live2D",
+        "84 动作"
+      ],
+      "credit": "Azur Lane Live2D (pulimaosi_3)"
+    },
+    {
+      "id": "al-nabulesi-2",
+      "category": "碧蓝航线",
+      "kind": "live2d",
+      "name": "那不勒斯 · nabulesi_2",
+      "subtitle": "碧蓝航线 · Cubism 4 (60 段互动动作)",
+      "version": "Cubism 4",
+      "path": "models/al_nabulesi_2/nabulesi_2.model3.json",
+      "accent": "#38bdf8",
+      "scale": 1.0,
+      "offsetY": 0.02,
+      "tags": [
+        "碧蓝航线",
+        "Live2D",
+        "60 动作"
+      ],
+      "credit": "Azur Lane Live2D (nabulesi_2)"
+    },
+    {
+      "id": "al-baifeng-3",
+      "category": "碧蓝航线",
+      "kind": "live2d",
+      "name": "白凤 · baifeng_3",
+      "subtitle": "碧蓝航线 · Cubism 4 (83 段互动动作)",
+      "version": "Cubism 4",
+      "path": "models/al_baifeng_3/baifeng_3.model3.json",
+      "accent": "#fb7185",
+      "scale": 1.0,
+      "offsetY": 0.02,
+      "tags": [
+        "碧蓝航线",
+        "Live2D",
+        "83 动作"
+      ],
+      "credit": "Azur Lane Live2D (baifeng_3)"
+    },
+    {
+      "id": "al-gangyishawa-3",
+      "category": "碧蓝航线",
+      "kind": "live2d",
+      "name": "冈依沙瓦号 · gangyishawa_3",
+      "subtitle": "碧蓝航线 · Cubism 4 (58 段互动动作)",
+      "version": "Cubism 4",
+      "path": "models/al_gangyishawa_3/gangyishawa_3.model3.json",
+      "accent": "#fbbf24",
+      "scale": 1.0,
+      "offsetY": 0.02,
+      "tags": [
+        "碧蓝航线",
+        "Live2D",
+        "58 动作"
+      ],
+      "credit": "Azur Lane Live2D (gangyishawa_3)"
+    },
+    {
+      "id": "al-shi-2",
+      "category": "碧蓝航线",
+      "kind": "live2d",
+      "name": "狮 · shi_2",
+      "subtitle": "碧蓝航线 · Cubism 4 (44 段互动动作)",
+      "version": "Cubism 4",
+      "path": "models/al_shi_2/shi_2.model3.json",
+      "accent": "#fb923c",
+      "scale": 1.0,
+      "offsetY": 0.02,
+      "tags": [
+        "碧蓝航线",
+        "Live2D",
+        "44 动作"
+      ],
+      "credit": "Azur Lane Live2D (shi_2)"
+    },
+    {
+      "id": "al-antu-2",
+      "category": "碧蓝航线",
+      "kind": "live2d",
+      "name": "碧蓝 Live2D · antu_2",
+      "subtitle": "碧蓝航线 · Cubism 4 (104 段互动动作)",
+      "version": "Cubism 4",
+      "path": "models/al_antu_2/antu_2.model3.json",
+      "accent": "#34d399",
+      "scale": 1.0,
+      "offsetY": 0.02,
+      "tags": [
+        "碧蓝航线",
+        "Live2D",
+        "104 动作"
+      ],
+      "credit": "Azur Lane Live2D (antu_2)"
+    },
+    {
+      "id": "al-jinjiang-2",
+      "category": "碧蓝航线",
+      "kind": "live2d",
+      "name": "碧蓝 Live2D · jinjiang_2",
+      "subtitle": "碧蓝航线 · Cubism 4 (74 段互动动作)",
+      "version": "Cubism 4",
+      "path": "models/al_jinjiang_2/jinjiang_2.model3.json",
+      "accent": "#2dd4bf",
+      "scale": 1.0,
+      "offsetY": 0.02,
+      "tags": [
+        "碧蓝航线",
+        "Live2D",
+        "74 动作"
+      ],
+      "credit": "Azur Lane Live2D (jinjiang_2)"
+    }
+  ]
 }
