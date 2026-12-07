@@ -4,8 +4,10 @@
 (() => {
   'use strict';
 
-  const LINKS_STORAGE_KEY = 'live2d_room_quick_links_v2';
+  const LINKS_STORAGE_KEY = 'live2d_room_quick_links_v3';
   const DEFAULT_LINKS = [
+    { name: 'BD2 立绘', url: 'https://bd2l2dviewer.jelosus1.dev/', icon: '🗡️' },
+    { name: 'ArtHub', url: 'https://arthub.skin/', icon: '🎭' },
     { name: '绳网站', url: 'https://qiao-hehe.github.io/', icon: '⚡' },
     { name: '衣姿参考', url: 'https://posewear.pages.dev/#pose', icon: '🎨' },
     { name: '捏捏菲比', url: 'https://phoebe-face-lab.vercel.app', icon: '🫧' },
