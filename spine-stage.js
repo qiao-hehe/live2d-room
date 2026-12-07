@@ -100,6 +100,51 @@
     }
 
     /**
+     * 通过相对 URL 加载仓库中托管的 Spine 模型（自动拉取骨架、图集及所有贴图页后复用统一解析管线）
+     */
+    async loadFromUrl(entry, forceVersion = null) {
+      const skelResp = await fetch(entry.skelPath, { cache: 'no-cache' });
+      if (!skelResp.ok) throw new Error(`骨架文件加载失败: HTTP ${skelResp.status}`);
+      const skelBlob = await skelResp.blob();
+      const skelName = entry.skelPath.split('/').pop();
+      const skelFile = new File([skelBlob], skelName);
+
+      const atlasResp = await fetch(entry.atlasPath, { cache: 'no-cache' });
+      if (!atlasResp.ok) throw new Error(`图集文件加载失败: HTTP ${atlasResp.status}`);
+      const atlasText = await atlasResp.text();
+      const atlasName = entry.atlasPath.split('/').pop();
+      const atlasFile = new File([atlasText], atlasName, { type: 'text/plain' });
+
+      // 解析 atlas 文本中声明的所有贴图页文件名（如 xxx.png）
+      const atlasDir = entry.atlasPath.split('/').slice(0, -1).join('/');
+      const pageNames = [];
+      atlasText.split(/\r?\n/).forEach((line) => {
+        const trimmed = line.trim();
+        if (/\.(?:png|webp|jpe?g)$/i.test(trimmed) && !trimmed.includes(':')) {
+          if (!pageNames.includes(trimmed)) pageNames.push(trimmed);
+        }
+      });
+
+      const texFiles = await Promise.all(
+        pageNames.map(async (pageName) => {
+          const texUrl = atlasDir ? `${atlasDir}/${pageName}` : pageName;
+          const resp = await fetch(texUrl, { cache: 'no-cache' });
+          if (!resp.ok) throw new Error(`贴图加载失败: ${texUrl}`);
+          const blob = await resp.blob();
+          return new File([blob], pageName.split('/').pop(), { type: blob.type || 'image/png' });
+        })
+      );
+
+      const hydratedEntry = {
+        ...entry,
+        skelFile,
+        atlasFile,
+        files: [skelFile, atlasFile, ...texFiles],
+      };
+      return this.loadFromFiles(hydratedEntry, forceVersion || entry.spineVersion || null);
+    }
+
+    /**
      * 解析本地 File[] 加载 Spine 模型；若指定版本失败，自动回退另一个版本重试
      */
     async loadFromFiles(entry, forceVersion = null) {
@@ -118,7 +163,7 @@
       let lastErr = null;
       for (const ver of tryVersions) {
         try {
-          const meta = await this._loadWithRuntime(ver, skelFile, atlasFile, allFiles);
+          const meta = await this._loadWithRuntime(ver, skelFile, atlasFile, allFiles, entry.defaultSkin || null);
           this.currentEntry = entry;
           this.currentFiles = allFiles;
           this.active = true;
@@ -133,7 +178,7 @@
       throw lastErr || new Error('无法解析该 Spine 骨架文件（目前支持 Spine 4.1 / 4.2）');
     }
 
-    async _loadWithRuntime(ver, skelFile, atlasFile, allFiles) {
+    async _loadWithRuntime(ver, skelFile, atlasFile, allFiles, preferredSkin = null) {
       const S = ver === '4.2' ? window.Spine42 : window.Spine41;
       if (!S) throw new Error(`Spine ${ver} 运行库未加载`);
 
@@ -177,18 +222,18 @@
       const skeleton = new S.Skeleton(skeletonData);
       skeleton.setToSetupPose();
 
-      // 若模型带有皮肤，优先激活首个非空皮肤（很多二游皮肤都在非 default skin 下）
+      // 若模型带有皮肤，优先激活指定默认皮肤或首个完整套装皮肤
       const skinNames = (skeletonData.skins || []).map((sk) => sk.name);
       let activeSkin = 'default';
-      if (skinNames.length > 1) {
-        const preferred = skinNames.find((n) => n !== 'default') || skinNames[0];
+      if (skinNames.length > 0) {
+        const preferred =
+          (preferredSkin && skinNames.includes(preferredSkin) ? preferredSkin : null) ||
+          skinNames.find((n) => /^full-skins\//i.test(n)) ||
+          skinNames.find((n) => n !== 'default') ||
+          skinNames[0];
         skeleton.setSkinByName(preferred);
         skeleton.setSlotsToSetupPose();
         activeSkin = preferred;
-      } else if (skinNames.length === 1) {
-        skeleton.setSkinByName(skinNames[0]);
-        skeleton.setSlotsToSetupPose();
-        activeSkin = skinNames[0];
       }
 
       const stateData = new S.AnimationStateData(skeletonData);

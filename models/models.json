@@ -2,8 +2,9 @@
   "models": [
     {
       "id": "mao",
+      "kind": "live2d",
       "name": "Mao 魔法见习生",
-      "subtitle": "Live2D Cubism 4 官方示例",
+      "subtitle": "Live2D Cubism 4 官方开源示例",
       "version": "Cubism 4",
       "path": "models/Mao/Mao.model3.json",
       "accent": "#c084fc",
@@ -19,7 +20,42 @@
       "credit": "Official Live2D Sample Model (Mao) © Live2D Inc."
     },
     {
+      "id": "rice",
+      "kind": "live2d",
+      "name": "Rice 灵狐见习生",
+      "subtitle": "Live2D Cubism 4 官方开源示例",
+      "version": "Cubism 4",
+      "path": "models/Rice/Rice.model3.json",
+      "accent": "#f472b6",
+      "scale": 1.0,
+      "offsetY": 0.04,
+      "tags": ["白毛萌系", "魔法动作", "精致发丝物理"],
+      "greetings": [
+        "哼哼，Rice 闪亮登场！看看我的小法术~",
+        "试试切换暮樱背景和樱花粒子，超级搭哦！"
+      ],
+      "credit": "Official Live2D Sample Model (Rice) © Live2D Inc."
+    },
+    {
+      "id": "hiyori",
+      "kind": "live2d",
+      "name": "Hiyori 桃濑日和",
+      "subtitle": "Live2D Cubism 4 官方开源示例",
+      "version": "Cubism 4",
+      "path": "models/Hiyori/Hiyori.model3.json",
+      "accent": "#fb7185",
+      "scale": 1.0,
+      "offsetY": 0.04,
+      "tags": ["元气少女", "10段流畅动作", "物理发丝"],
+      "greetings": [
+        "呀吼！今天也是元气满满的一天！",
+        "滚轮缩放、左键拖移、双击复位视角超顺手~"
+      ],
+      "credit": "Official Live2D Sample Model (Hiyori) © Live2D Inc."
+    },
+    {
       "id": "haru",
+      "kind": "live2d",
       "name": "Haru 春",
       "subtitle": "Live2D Cubism 4 官方示例 · 含语音口型",
       "version": "Cubism 4",
@@ -30,27 +66,74 @@
       "tags": ["带配音", "口型同步", "8种表情"],
       "greetings": [
         "你好呀~ 记得打开音量听听语音台词哦。",
-        "点击身体或右侧 TapBody 动作可以触发语音与口型同步~",
-        "滚轮可以自由放大欣赏细节，左键拖动调整站位！"
+        "点击身体或右侧 TapBody 动作可以触发语音与口型同步~"
       ],
       "credit": "Official Live2D Sample Model (Haru) © Live2D Inc."
     },
     {
-      "id": "hiyori",
-      "name": "Hiyori 桃濑日和",
-      "subtitle": "Live2D Cubism 4 官方示例",
+      "id": "spine-mix-and-match",
+      "kind": "spine",
+      "name": "换装少女 (Spine 4.2)",
+      "subtitle": "Spine 4.2 官方开源多皮肤骨骼动画",
+      "version": "Spine 4.2",
+      "spineVersion": "4.2",
+      "skelPath": "models/SpineMixAndMatch/mix-and-match-pro.skel",
+      "atlasPath": "models/SpineMixAndMatch/mix-and-match-pma.atlas",
+      "defaultSkin": "full-skins/girl-spring-dress",
+      "accent": "#fb923c",
+      "tags": ["Spine 4.2", "多套皮肤换装", "倍速/暂停"],
+      "credit": "Official Spine Sample (Mix and Match) © Esoteric Software"
+    },
+    {
+      "id": "natori",
+      "kind": "live2d",
+      "name": "Natori 名取执事",
+      "subtitle": "Live2D Cubism 4 官方开源示例",
       "version": "Cubism 4",
-      "path": "models/Hiyori/Hiyori.model3.json",
-      "accent": "#fb7185",
+      "path": "models/Natori/Natori.model3.json",
+      "accent": "#818cf8",
       "scale": 1.0,
       "offsetY": 0.04,
-      "tags": ["元气少女", "10段流畅动作", "物理发丝"],
+      "tags": ["优雅执事", "丰富表情", "细腻动作"],
       "greetings": [
-        "呀吼！今天也是元气满满的一天！",
-        "你可以直接把电脑里的游戏 Live2D 文件夹或 ZIP 拖进页面预览哦~",
-        "顶部工具栏支持一键导出透明底 PNG 截图！"
+        "欢迎回到私人展厅，今天需要来点星空八音盒吗？",
+        "右侧面板支持一键切换全部表情与动作。"
       ],
-      "credit": "Official Live2D Sample Model (Hiyori) © Live2D Inc."
+      "credit": "Official Live2D Sample Model (Natori) © Live2D Inc."
+    },
+    {
+      "id": "ren",
+      "kind": "live2d",
+      "name": "Ren 莲",
+      "subtitle": "Live2D Cubism 4 官方开源示例",
+      "version": "Cubism 4",
+      "path": "models/Ren/Ren.model3.json",
+      "accent": "#2dd4bf",
+      "scale": 1.0,
+      "offsetY": 0.04,
+      "tags": ["清冷少年", "流畅待机", "Live2D"],
+      "greetings": [
+        "嗯，已经待命完毕。随时可以切换背景或截图。",
+        "底部传送门也已经帮你配好常用宝藏站了。"
+      ],
+      "credit": "Official Live2D Sample Model (Ren) © Live2D Inc."
+    },
+    {
+      "id": "wanko",
+      "kind": "live2d",
+      "name": "Wanko 碗里柴犬",
+      "subtitle": "Live2D Cubism 4 官方开源示例 · 摸鱼解压",
+      "version": "Cubism 4",
+      "path": "models/Wanko/Wanko.model3.json",
+      "accent": "#fbbf24",
+      "scale": 0.92,
+      "offsetY": 0.04,
+      "tags": ["萌宠柴犬", "摇尾巴", "解压摸鱼"],
+      "greetings": [
+        "汪！摸摸头我就开心摇尾巴啦~",
+        "累的时候就挂着看我发呆吧！"
+      ],
+      "credit": "Official Live2D Sample Model (Wanko) © Live2D Inc."
     }
   ]
 }

@@ -333,7 +333,9 @@
     try {
       if (kind === 'spine') {
         switchStageMode('spine');
-        const meta = await state.spineEngine.loadFromFiles(entry, options.forceVersion || null);
+        const meta = entry.isLocal
+          ? await state.spineEngine.loadFromFiles(entry, options.forceVersion || null)
+          : await state.spineEngine.loadFromUrl(entry, options.forceVersion || null);
         if (token !== state.loadToken) return;
 
         state.currentEntry = entry;
