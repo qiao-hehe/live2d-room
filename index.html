@@ -2,11 +2,14 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d101c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Live2D Room · 双引擎二次元角色大厅</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23c084fc'/%3E%3Cstop offset='100%25' stop-color='%2360a5fa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230f111a'/%3E%3Cpath d='M32 10 L37.5 26.5 L54 32 L37.5 37.5 L32 54 L26.5 37.5 L10 32 L26.5 26.5 Z' fill='url(%23g)'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=2.2" />
 </head>
 <body class="bg-aurora">
   <!-- 自定义图片背景层 -->
@@ -107,6 +110,9 @@
     显示控制栏 (H)
   </button>
 
+  <!-- 移动端抽屉背景遮罩（点击空白即可收起侧栏） -->
+  <div id="drawer-backdrop" class="drawer-backdrop" aria-hidden="true"></div>
+
   <!-- 左侧角色展柜与三合一本地导入面板 -->
   <aside id="left-panel" class="side-panel left-panel glass">
     <div class="panel-header">
@@ -140,8 +146,9 @@
     </div>
   </aside>
 
-  <!-- 右侧智能控制台（随模式切换 Live2D / Spine / 2.5D 视差控件） -->
+  <!-- 右侧智能控制台（随模式切换 Live2D / Spine / 2.5D 视差控件；移动端自动变为底部半屏抽屉） -->
   <aside id="right-panel" class="side-panel right-panel glass">
+    <div class="sheet-handle-bar" id="sheet-handle-bar" aria-hidden="true"><span class="sheet-handle"></span></div>
     <div class="tab-bar" role="tablist">
       <button class="tab-btn active" data-tab="interact" role="tab" aria-selected="true">角色控制</button>
       <button class="tab-btn" data-tab="stage" role="tab" aria-selected="false">舞台与氛围</button>
@@ -200,6 +207,7 @@
             <h3>动画 Animations</h3>
             <span id="spine-anim-count" class="muted-label">0 个</span>
           </div>
+          <div id="spine-anim-filters" class="chip-grid anim-filters" hidden></div>
           <div id="spine-anim-grid" class="chip-grid"></div>
         </section>
       </div>
@@ -359,8 +367,8 @@
   <script>window.Spine41 = window.spine;</script>
   <script src="vendor/spine-webgl-4.2.min.js"></script>
   <script>window.Spine42 = window.spine;</script>
-  <script src="spine-stage.js"></script>
-  <script src="ambient-dock.js"></script>
-  <script src="app.js"></script>
+  <script src="spine-stage.js?v=2.2"></script>
+  <script src="ambient-dock.js?v=2.2"></script>
+  <script src="app.js?v=2.2"></script>
 </body>
 </html>

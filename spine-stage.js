@@ -386,8 +386,9 @@
       const centerY = this.boundsOffset.y + bh / 2;
 
       const entryScale = (this.currentEntry && this.currentEntry.scale) || 1.0;
-      const scaleByH = (h * 0.92) / bh;
-      const scaleByW = (w * 0.90) / bw;
+      const isPortrait = h > w;
+      const scaleByH = (h * (isPortrait ? 0.88 : 0.92)) / bh;
+      const scaleByW = (w * (isPortrait ? 0.96 : 0.90)) / bw;
       const finalScale = Math.min(scaleByH, scaleByW) * entryScale * this.zoomFactor;
 
       const worldW = w / Math.max(finalScale, 0.01);

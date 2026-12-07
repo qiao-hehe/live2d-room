@@ -37,6 +37,8 @@
 
     leftPanel: document.getElementById('left-panel'),
     rightPanel: document.getElementById('right-panel'),
+    drawerBackdrop: document.getElementById('drawer-backdrop'),
+    sheetHandleBar: document.getElementById('sheet-handle-bar'),
     hallDock: document.getElementById('hall-dock'),
     toggleLeftBtn: document.getElementById('toggle-left-btn'),
     toggleRightBtn: document.getElementById('toggle-right-btn'),
@@ -75,6 +77,7 @@
     spineSpeedVal: document.getElementById('spine-speed-val'),
     spinePmaToggle: document.getElementById('spine-pma-toggle'),
     spineSkinGrid: document.getElementById('spine-skin-grid'),
+    spineAnimFilters: document.getElementById('spine-anim-filters'),
     spineAnimGrid: document.getElementById('spine-anim-grid'),
     spineAnimCount: document.getElementById('spine-anim-count'),
 
@@ -133,6 +136,13 @@
 
     currentBgClass: 'bg-aurora',
     customBgUrl: null,
+    spineAnimFilter: 'all',
+    pointers: new Map(),
+    pinching: false,
+    pinchStartDist: 0,
+    pinchStartZoom: 1,
+    pinchStartMidX: 0,
+    pinchStartMidY: 0,
     dragging: false,
     dragMoved: false,
     dragStartX: 0,
@@ -143,6 +153,28 @@
     toastTimer: null,
     loadToken: 0,
   };
+
+  function isMobileViewport() {
+    return window.innerWidth <= 768;
+  }
+
+  function syncDrawerBackdrop() {
+    if (!dom.drawerBackdrop) return;
+    if (!isMobileViewport()) {
+      dom.drawerBackdrop.classList.remove('active');
+      return;
+    }
+    const anyOpen =
+      !dom.leftPanel.classList.contains('collapsed') ||
+      !dom.rightPanel.classList.contains('collapsed');
+    dom.drawerBackdrop.classList.toggle('active', anyOpen);
+  }
+
+  function closeAllMobileDrawers() {
+    dom.leftPanel.classList.add('collapsed');
+    dom.rightPanel.classList.add('collapsed');
+    syncDrawerBackdrop();
+  }
 
   // ========== 基础工具 ==========
   function showToast(message, duration = 2600) {
@@ -345,6 +377,7 @@
 
         state.currentEntry = entry;
         state.spineMeta = meta;
+        state.spineAnimFilter = 'all';
         state.zoomFactor = 1;
         state.offsetX = 0;
         state.offsetY = 0;
@@ -468,13 +501,37 @@
       });
     }
 
-    // 动画列表
-    dom.spineAnimGrid.innerHTML = '';
-    dom.spineAnimCount.textContent = `${meta.animations.length} 个`;
-    if (!meta.animations.length) {
-      dom.spineAnimGrid.innerHTML = '<div class="empty-note">该骨架未包含动画轨道</div>';
-    } else {
-      meta.animations.forEach((anim) => {
+    // 动画分组筛选与动画列表（当动画数超过 12 个时自动生成快捷分组胶囊）
+    const classifyAnim = (name) => {
+      const lower = name.toLowerCase();
+      if (/^idle/.test(lower)) return 'idle';
+      if (/^mix1/.test(lower)) return 'mix1';
+      if (/^mix2/.test(lower)) return 'mix2';
+      if (/^mix3/.test(lower)) return 'mix3';
+      if (/^mix/.test(lower)) return 'mix';
+      if (/^motion/.test(lower)) return 'motion';
+      return 'other';
+    };
+
+    const renderAnimChips = () => {
+      dom.spineAnimGrid.innerHTML = '';
+      if (!meta.animations.length) {
+        dom.spineAnimCount.textContent = '0 个';
+        dom.spineAnimGrid.innerHTML = '<div class="empty-note">该骨架未包含动画轨道</div>';
+        return;
+      }
+
+      const filtered =
+        state.spineAnimFilter === 'all'
+          ? meta.animations
+          : meta.animations.filter((a) => classifyAnim(a.name) === state.spineAnimFilter);
+
+      dom.spineAnimCount.textContent =
+        state.spineAnimFilter === 'all'
+          ? `${meta.animations.length} 个`
+          : `${filtered.length} / ${meta.animations.length} 个`;
+
+      filtered.forEach((anim) => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'chip-btn' + (anim.name === meta.activeAnimation ? ' active' : '');
@@ -488,7 +545,53 @@
         });
         dom.spineAnimGrid.appendChild(btn);
       });
+    };
+
+    if (dom.spineAnimFilters) {
+      dom.spineAnimFilters.innerHTML = '';
+      if (meta.animations.length > 12) {
+        const groupCounts = {};
+        meta.animations.forEach((a) => {
+          const g = classifyAnim(a.name);
+          groupCounts[g] = (groupCounts[g] || 0) + 1;
+        });
+        const labelMap = {
+          all: '全部',
+          idle: '待机 Idle',
+          mix1: '互动 Mix1',
+          mix2: '互动 Mix2',
+          mix3: '互动 Mix3',
+          mix: '互动 Mix',
+          motion: '演出 Motion',
+          other: '其他',
+        };
+        const order = ['all', 'idle', 'mix1', 'mix2', 'mix3', 'mix', 'motion', 'other'];
+        const activeGroups = order.filter((k) => k === 'all' || groupCounts[k] > 0);
+
+        if (activeGroups.length > 2) {
+          dom.spineAnimFilters.hidden = false;
+          activeGroups.forEach((key) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'chip-btn' + (state.spineAnimFilter === key ? ' active' : '');
+            const countText = key === 'all' ? meta.animations.length : groupCounts[key];
+            btn.textContent = `${labelMap[key]} (${countText})`;
+            btn.addEventListener('click', () => {
+              state.spineAnimFilter = key;
+              dom.spineAnimFilters.querySelectorAll('.chip-btn').forEach((b) => b.classList.toggle('active', b === btn));
+              renderAnimChips();
+            });
+            dom.spineAnimFilters.appendChild(btn);
+          });
+        } else {
+          dom.spineAnimFilters.hidden = true;
+        }
+      } else {
+        dom.spineAnimFilters.hidden = true;
+      }
     }
+
+    renderAnimChips();
   }
 
   // ========== Live2D 点击互动、表情与动作 ==========
@@ -669,6 +772,7 @@
       `;
 
       btn.addEventListener('click', () => {
+        if (isMobileViewport()) closeAllMobileDrawers();
         if (state.currentEntry && state.currentEntry.id === entry.id) return;
         loadModelEntry(entry);
       });
@@ -1003,10 +1107,31 @@
     }
   }
 
-  // ========== 绑定所有交互事件 ==========
+  // ========== 绑定所有交互事件（含手机单指拖拽与双指捏合缩放） ==========
   function bindEvents() {
     window.addEventListener('pointermove', (e) => {
-      if (state.dragging) {
+      if (state.pointers.has(e.pointerId)) {
+        state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      }
+
+      // 双指捏合缩放 + 双指平移
+      if (state.pinching && state.pointers.size >= 2) {
+        const pts = Array.from(state.pointers.values());
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        const midX = (pts[0].x + pts[1].x) / 2;
+        const midY = (pts[0].y + pts[1].y) / 2;
+        if (state.pinchStartDist > 10) {
+          state.zoomFactor = clamp(state.pinchStartZoom * (dist / state.pinchStartDist), 0.25, 3.5);
+          state.offsetX = state.startOffsetX + (midX - state.pinchStartMidX);
+          state.offsetY = state.startOffsetY + (midY - state.pinchStartMidY);
+          applyCurrentTransform();
+          syncScaleSlider();
+        }
+        return;
+      }
+
+      // 单指 / 鼠标左键拖拽位移
+      if (state.dragging && state.pointers.size <= 1) {
         const dx = e.clientX - state.dragStartX;
         const dy = e.clientY - state.dragStartY;
         if (Math.hypot(dx, dy) > 4) state.dragMoved = true;
@@ -1016,7 +1141,8 @@
         return;
       }
 
-      if (!state.trackMouse) return;
+      // 非触屏悬停追踪
+      if (!state.trackMouse || e.pointerType === 'touch') return;
       if (state.mode === 'live2d' && state.currentModel) {
         state.currentModel.focus(e.clientX, e.clientY);
       } else if (state.mode === 'parallax') {
@@ -1029,32 +1155,67 @@
     });
 
     dom.stage.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0) return;
-      state.dragging = true;
-      state.dragMoved = false;
-      state.dragStartX = e.clientX;
-      state.dragStartY = e.clientY;
-      state.startOffsetX = state.offsetX;
-      state.startOffsetY = state.offsetY;
-      dom.stage.classList.add('dragging');
-    });
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
-    window.addEventListener('pointerup', (e) => {
-      if (!state.dragging) return;
-      const wasClick = !state.dragMoved;
-      state.dragging = false;
-      dom.stage.classList.remove('dragging');
-      if (wasClick && state.tapInteract && state.mode === 'live2d' && state.currentModel && e.target === dom.live2dCanvas) {
-        state.currentModel.tap(e.clientX, e.clientY);
+      if (state.pointers.size === 1) {
+        state.dragging = true;
+        state.pinching = false;
+        state.dragMoved = false;
+        state.dragStartX = e.clientX;
+        state.dragStartY = e.clientY;
+        state.startOffsetX = state.offsetX;
+        state.startOffsetY = state.offsetY;
+        dom.stage.classList.add('dragging');
+      } else if (state.pointers.size === 2) {
+        const pts = Array.from(state.pointers.values());
+        state.pinching = true;
+        state.dragMoved = true;
+        state.pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        state.pinchStartZoom = state.zoomFactor;
+        state.pinchStartMidX = (pts[0].x + pts[1].x) / 2;
+        state.pinchStartMidY = (pts[0].y + pts[1].y) / 2;
+        state.startOffsetX = state.offsetX;
+        state.startOffsetY = state.offsetY;
       }
     });
+
+    const handlePointerEnd = (e) => {
+      const wasTracked = state.pointers.delete(e.pointerId);
+      if (!wasTracked && !state.dragging) return;
+
+      // 从双指松开一只手回到单指时，重新锚定剩余手指，防止画面跳动
+      if (state.pointers.size === 1) {
+        const remaining = Array.from(state.pointers.values())[0];
+        state.pinching = false;
+        state.dragging = true;
+        state.dragStartX = remaining.x;
+        state.dragStartY = remaining.y;
+        state.startOffsetX = state.offsetX;
+        state.startOffsetY = state.offsetY;
+        return;
+      }
+
+      if (state.pointers.size === 0) {
+        const wasClick = !state.dragMoved && !state.pinching;
+        state.dragging = false;
+        state.pinching = false;
+        dom.stage.classList.remove('dragging');
+        if (wasClick && state.tapInteract && state.mode === 'live2d' && state.currentModel && e.target === dom.live2dCanvas) {
+          state.currentModel.tap(e.clientX, e.clientY);
+        }
+      }
+    };
+
+    window.addEventListener('pointerup', handlePointerEnd);
+    window.addEventListener('pointercancel', handlePointerEnd);
 
     dom.stage.addEventListener(
       'wheel',
       (e) => {
         e.preventDefault();
         const factor = e.deltaY < 0 ? 1.08 : 0.92;
-        state.zoomFactor = clamp(state.zoomFactor * factor, 0.25, 3.0);
+        state.zoomFactor = clamp(state.zoomFactor * factor, 0.25, 3.5);
         applyCurrentTransform();
         syncScaleSlider();
       },
@@ -1066,12 +1227,36 @@
       showToast('已复位视角');
     });
 
-    // 顶部栏与沉浸模式
-    dom.toggleLeftBtn.addEventListener('click', () => dom.leftPanel.classList.toggle('collapsed'));
-    dom.toggleRightBtn.addEventListener('click', () => dom.rightPanel.classList.toggle('collapsed'));
+    // 顶部栏与沉浸模式（移动端互斥抽屉）
+    dom.toggleLeftBtn.addEventListener('click', () => {
+      const willOpen = dom.leftPanel.classList.contains('collapsed');
+      dom.leftPanel.classList.toggle('collapsed');
+      if (isMobileViewport() && willOpen) {
+        dom.rightPanel.classList.add('collapsed');
+      }
+      syncDrawerBackdrop();
+    });
+
+    dom.toggleRightBtn.addEventListener('click', () => {
+      const willOpen = dom.rightPanel.classList.contains('collapsed');
+      dom.rightPanel.classList.toggle('collapsed');
+      if (isMobileViewport() && willOpen) {
+        dom.leftPanel.classList.add('collapsed');
+      }
+      syncDrawerBackdrop();
+    });
+
+    dom.drawerBackdrop?.addEventListener('click', closeAllMobileDrawers);
+    dom.sheetHandleBar?.addEventListener('click', () => {
+      dom.rightPanel.classList.add('collapsed');
+      syncDrawerBackdrop();
+    });
+    window.addEventListener('resize', syncDrawerBackdrop);
+
     dom.immersiveBtn.addEventListener('click', () => {
+      if (isMobileViewport()) closeAllMobileDrawers();
       document.body.classList.add('immersive');
-      showToast('已进入沉浸模式，按 H 或 Esc 恢复界面');
+      showToast('已进入沉浸模式，点右上角或按 H 恢复');
     });
     dom.exitImmersiveBtn.addEventListener('click', () => document.body.classList.remove('immersive'));
     dom.randomActionBtn.addEventListener('click', triggerRandomAction);
@@ -1311,9 +1496,14 @@
     state.hallDock = window.initHallDock(showToast);
     bindEvents();
 
-    if (window.innerWidth < 960) {
+    if (isMobileViewport()) {
+      // 手机端默认同时收起左右抽屉，一进站即全屏欣赏角色
+      dom.leftPanel.classList.add('collapsed');
+      dom.rightPanel.classList.add('collapsed');
+    } else if (window.innerWidth < 960) {
       dom.rightPanel.classList.add('collapsed');
     }
+    syncDrawerBackdrop();
 
     try {
       const resp = await fetch('models/models.json', { cache: 'no-cache' });

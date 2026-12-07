@@ -28,10 +28,14 @@ html,
 body {
   width: 100%;
   height: 100%;
+  height: 100dvh;
   overflow: hidden;
+  overscroll-behavior: none;
   font-family: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
   color: var(--text-main);
   user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -118,6 +122,7 @@ body.bg-checker .ambient-glow {
   inset: 0;
   z-index: 1;
   cursor: grab;
+  touch-action: none;
 }
 
 .stage-container.dragging {
@@ -1236,7 +1241,33 @@ body.immersive .exit-immersive-btn:hover {
   background: rgba(255, 255, 255, 0.28);
 }
 
-/* 响应式适配 */
+/* 移动端抽屉背景遮罩与底部抽屉小抓手（桌面端隐藏） */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 14;
+  background: rgba(6, 8, 16, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s ease;
+}
+
+.drawer-backdrop.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sheet-handle-bar {
+  display: none;
+}
+
+.anim-filters {
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* 响应式适配：平板与手机端 */
 @media (max-width: 960px) {
   .topbar-actions .pill-btn span:last-child,
   .clock-date,
@@ -1245,6 +1276,162 @@ body.immersive .exit-immersive-btn:hover {
   }
 
   .side-panel {
-    width: min(86vw, 300px);
+    width: min(84vw, 310px);
+  }
+}
+
+@media (max-width: 768px) {
+  /* 顶部工具栏紧凑防溢出 + 刘海安全区 */
+  .topbar {
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    width: calc(100vw - 20px);
+    max-width: calc(100vw - 20px);
+    padding: 6px 8px;
+    gap: 6px;
+  }
+
+  .topbar-left {
+    gap: 4px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .topbar-actions {
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .brand {
+    padding: 0 2px;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .brand-star,
+  .brand-name {
+    display: none;
+  }
+
+  .model-badge {
+    max-width: 132px;
+    font-size: 11.5px;
+    padding: 3px 8px;
+  }
+
+  .icon-btn,
+  .pill-btn {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    font-size: 14px;
+  }
+
+  /* 隐藏移动端极少用的单独“舞台截图”，保留最核心的 随机/复位/透明PNG/沉浸 */
+  #shot-bg-btn {
+    display: none;
+  }
+
+  /* 左侧角色展柜：全高左侧滑出抽屉 */
+  .left-panel {
+    top: calc(64px + env(safe-area-inset-top, 0px));
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    left: 10px;
+    width: min(84vw, 310px);
+    z-index: 25;
+  }
+
+  /* 右侧控制台：底部半屏抽屉（点下方动作按钮时上半屏依然能实时看到角色！） */
+  .right-panel {
+    top: auto;
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    height: 52dvh;
+    max-height: 460px;
+    border-radius: 22px;
+    z-index: 25;
+    transform: translateY(0);
+  }
+
+  .right-panel.collapsed {
+    transform: translateY(calc(100% + 28px));
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .sheet-handle-bar {
+    display: flex;
+    justify-content: center;
+    padding: 8px 0 4px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .sheet-handle {
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.28);
+  }
+
+  .chip-btn {
+    padding: 8px 11px;
+    font-size: 12px;
+  }
+
+  /* 底部秘密大厅 Dock：紧凑横向可滚动胶囊 + 底部安全区 */
+  .hall-dock {
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    width: calc(100vw - 20px);
+    max-width: calc(100vw - 20px);
+    height: 46px;
+    padding: 0 10px;
+    gap: 8px;
+    z-index: 20;
+  }
+
+  .dock-clock,
+  .dock-clock + .dock-divider {
+    display: none;
+  }
+
+  .dock-links-wrap {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .quick-links {
+    flex: 1;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .dock-mini-btn {
+    min-width: 32px;
+    height: 32px;
+  }
+
+  .dock-link {
+    height: 32px;
+    padding: 0 11px;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  .speech-bubble {
+    top: calc(66px + env(safe-area-inset-top, 0px));
+    font-size: 12px;
+    padding: 8px 14px;
+  }
+
+  .toast {
+    bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100vw - 32px);
+    text-align: center;
+  }
+
+  .exit-immersive-btn {
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    right: 12px;
   }
 }
